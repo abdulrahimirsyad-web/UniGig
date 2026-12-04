@@ -98,7 +98,24 @@ def current_user_id():
 
 def job_to_dict(row):
     d = dict(row)
-    d["is_owner"] = (d.pop("user_id") == current_user_id())
+    uid = current_user_id()
+    job_id = d["id"]
+    d["is_owner"] = (d.pop("user_id") == uid)
+    d["applicant_count"] = 0
+    d["saved"] = False
+    d["applied"] = False
+    with get_db() as db:
+        if d["is_owner"]:
+            d["applicant_count"] = db.execute(
+                "SELECT COUNT(*) FROM applications WHERE job_id = ?", (job_id,)
+            ).fetchone()[0]
+        if uid:
+            d["saved"] = db.execute(
+                "SELECT 1 FROM saved_jobs WHERE user_id = ? AND job_id = ?", (uid, job_id)
+            ).fetchone() is not None
+            d["applied"] = db.execute(
+                "SELECT 1 FROM applications WHERE user_id = ? AND job_id = ?", (uid, job_id)
+            ).fetchone() is not None
     return d
 
 
@@ -276,6 +293,127 @@ def delete_job(job_id):
         db.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
     return jsonify({"ok": True})
 
+# ---------- Apply, Activity, Status, Saved ----------
+
+APPLICATION_SELECT = """
+    SELECT a.id, a.job_id, a.name, a.email, a.phone, a.message, a.created_at,
+           j.title, j.category, j.location, j.pay, j.contact, j.status
+    FROM applications a JOIN jobs j ON j.id = a.job_id
+"""
+
+
+@app.route("/api/jobs/<int:job_id>/apply", methods=["POST"])
+def apply_job(job_id):
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in to apply"}), 401
+
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name", "")).strip()
+    email = str(data.get("email", "")).strip()
+    phone = str(data.get("phone", "")).strip()
+    message = str(data.get("message", "")).strip()
+
+    if not name or len(name) > 100:
+        return jsonify({"error": "Please enter your name (max 100 characters)"}), 400
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 120:
+        return jsonify({"error": "Please enter a valid email"}), 400
+    if not phone or len(phone) > 30:
+        return jsonify({"error": "Please enter your phone number"}), 400
+    if not message or len(message) > 1000:
+        return jsonify({"error": "Please write a short message (max 1000 characters)"}), 400
+
+    with get_db() as db:
+        job = db.execute("SELECT user_id, status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if job is None:
+            return jsonify({"error": "Job not found"}), 404
+        if job["user_id"] == uid:
+            return jsonify({"error": "You cannot apply to your own gig"}), 400
+        if job["status"] == "Filled":
+            return jsonify({"error": "This gig is already filled"}), 400
+        already = db.execute(
+            "SELECT 1 FROM applications WHERE job_id = ? AND user_id = ?", (job_id, uid)
+        ).fetchone()
+        if already:
+            return jsonify({"error": "You already applied to this gig"}), 409
+        cur = db.execute(
+            "INSERT INTO applications (job_id, user_id, name, email, phone, message) VALUES (?,?,?,?,?,?)",
+            (job_id, uid, name, email, phone, message),
+        )
+        new_id = cur.lastrowid
+    return jsonify({"id": new_id}), 201
+
+
+@app.route("/api/applications/mine", methods=["GET"])
+def my_applications():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    with get_db() as db:
+        rows = db.execute(
+            APPLICATION_SELECT + " WHERE a.user_id = ? ORDER BY a.id DESC", (uid,)
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/applications/received", methods=["GET"])
+def received_applications():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    with get_db() as db:
+        rows = db.execute(
+            APPLICATION_SELECT + " WHERE j.user_id = ? ORDER BY a.id DESC", (uid,)
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/jobs/<int:job_id>/status", methods=["PATCH"])
+def set_job_status(job_id):
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    data = request.get_json(silent=True) or {}
+    status = str(data.get("status", "")).strip()
+    if status not in ("Open", "Filled"):
+        return jsonify({"error": "Status must be Open or Filled"}), 400
+
+    with get_db() as db:
+        row = db.execute("SELECT user_id FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if row is None:
+            return jsonify({"error": "Job not found"}), 404
+        if row["user_id"] != uid:
+            return jsonify({"error": "You can only change your own jobs"}), 403
+        db.execute("UPDATE jobs SET status = ? WHERE id = ?", (status, job_id))
+    return jsonify({"ok": True, "status": status})
+
+
+@app.route("/api/saved", methods=["GET"])
+def list_saved():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    with get_db() as db:
+        rows = db.execute(
+            JOB_SELECT + " JOIN saved_jobs s ON s.job_id = j.id WHERE s.user_id = ? ORDER BY j.id DESC",
+            (uid,),
+        ).fetchall()
+    return jsonify([job_to_dict(r) for r in rows])
+
+
+@app.route("/api/jobs/<int:job_id>/save", methods=["POST", "DELETE"])
+def save_job(job_id):
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in to save jobs"}), 401
+    with get_db() as db:
+        if db.execute("SELECT 1 FROM jobs WHERE id = ?", (job_id,)).fetchone() is None:
+            return jsonify({"error": "Job not found"}), 404
+        if request.method == "POST":
+            db.execute("INSERT OR IGNORE INTO saved_jobs (user_id, job_id) VALUES (?,?)", (uid, job_id))
+        else:
+            db.execute("DELETE FROM saved_jobs WHERE user_id = ? AND job_id = ?", (uid, job_id))
+    return jsonify({"ok": True})
 
 init_db()
 
