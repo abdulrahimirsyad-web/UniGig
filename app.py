@@ -53,7 +53,6 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users(id)
             )
         """)
-        # Used on Day 2 and Day 3
         db.execute("""
             CREATE TABLE IF NOT EXISTS applications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,7 +62,25 @@ def init_db():
                 email TEXT NOT NULL,
                 phone TEXT,
                 message TEXT,
+                decision TEXT DEFAULT 'Pending',
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        # Older databases created before the decision column existed
+        try:
+            db.execute("ALTER TABLE applications ADD COLUMN decision TEXT DEFAULT 'Pending'")
+        except sqlite3.OperationalError:
+            pass
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS notifications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                type TEXT NOT NULL,
+                message TEXT NOT NULL,
+                job_id INTEGER,
+                is_read INTEGER DEFAULT 0,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id)
             )
         """)
         db.execute("""
@@ -94,6 +111,13 @@ def init_db():
 
 def current_user_id():
     return session.get("user_id")
+
+
+def notify(db, user_id, ntype, message, job_id=None):
+    db.execute(
+        "INSERT INTO notifications (user_id, type, message, job_id) VALUES (?,?,?,?)",
+        (user_id, ntype, message, job_id),
+    )
 
 
 def job_to_dict(row):
@@ -290,15 +314,17 @@ def delete_job(job_id):
             return jsonify({"error": "You can only delete your own jobs"}), 403
         db.execute("DELETE FROM applications WHERE job_id = ?", (job_id,))
         db.execute("DELETE FROM saved_jobs WHERE job_id = ?", (job_id,))
+        db.execute("DELETE FROM notifications WHERE job_id = ?", (job_id,))
         db.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
     return jsonify({"ok": True})
+
 
 # ---------- Apply, Activity, Status, Saved ----------
 
 APPLICATION_SELECT = """
-    SELECT a.id, a.job_id, a.name, a.email, a.phone, a.message, a.created_at,
-           j.title, j.category, j.location, j.pay, j.contact, j.status
-    FROM applications a JOIN jobs j ON j.id = a.job_id
+    SELECT a.id, a.job_id, a.user_id, a.name, a.email, a.phone, a.message, a.decision, a.created_at,
+           j.title, j.category, j.location, j.pay, j.contact, j.status, u.username AS applicant_username
+    FROM applications a JOIN jobs j ON j.id = a.job_id JOIN users u ON u.id = a.user_id
 """
 
 
@@ -310,21 +336,18 @@ def apply_job(job_id):
 
     data = request.get_json(silent=True) or {}
     name = str(data.get("name", "")).strip()
-    email = str(data.get("email", "")).strip()
     phone = str(data.get("phone", "")).strip()
     message = str(data.get("message", "")).strip()
 
     if not name or len(name) > 100:
         return jsonify({"error": "Please enter your name (max 100 characters)"}), 400
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 120:
-        return jsonify({"error": "Please enter a valid email"}), 400
     if not phone or len(phone) > 30:
         return jsonify({"error": "Please enter your phone number"}), 400
     if not message or len(message) > 1000:
         return jsonify({"error": "Please write a short message (max 1000 characters)"}), 400
 
     with get_db() as db:
-        job = db.execute("SELECT user_id, status FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        job = db.execute("SELECT user_id, status, title FROM jobs WHERE id = ?", (job_id,)).fetchone()
         if job is None:
             return jsonify({"error": "Job not found"}), 404
         if job["user_id"] == uid:
@@ -336,11 +359,21 @@ def apply_job(job_id):
         ).fetchone()
         if already:
             return jsonify({"error": "You already applied to this gig"}), 409
+        user = db.execute("SELECT username, email FROM users WHERE id = ?", (uid,)).fetchone()
+        # Email always comes from the signed-in account, never typed by the applicant
+        email = user["email"]
         cur = db.execute(
             "INSERT INTO applications (job_id, user_id, name, email, phone, message) VALUES (?,?,?,?,?,?)",
             (job_id, uid, name, email, phone, message),
         )
         new_id = cur.lastrowid
+        notify(
+            db,
+            job["user_id"],
+            "new_application",
+            f'{user["username"]} applied to your gig "{job["title"]}".',
+            job_id,
+        )
     return jsonify({"id": new_id}), 201
 
 
@@ -368,6 +401,88 @@ def received_applications():
     return jsonify([dict(r) for r in rows])
 
 
+@app.route("/api/applications/<int:app_id>/decision", methods=["PATCH"])
+def decide_application(app_id):
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    data = request.get_json(silent=True) or {}
+    decision = str(data.get("decision", "")).strip().capitalize()
+    if decision not in ("Accepted", "Rejected"):
+        return jsonify({"error": "Decision must be Accepted or Rejected"}), 400
+
+    with get_db() as db:
+        row = db.execute(
+            """SELECT a.id, a.user_id AS applicant_id, a.name, a.decision AS decision_col,
+                      j.id AS job_id, j.title, j.user_id AS owner_id
+               FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ?""",
+            (app_id,),
+        ).fetchone()
+        if row is None:
+            return jsonify({"error": "Application not found"}), 404
+        if row["owner_id"] != uid:
+            return jsonify({"error": "You can only decide on applications to your own gigs"}), 403
+        if row["decision_col"] == decision:
+            return jsonify({"ok": True, "decision": decision})
+        db.execute("UPDATE applications SET decision = ? WHERE id = ?", (decision, app_id))
+
+        if decision == "Accepted":
+            # Winner gets good news, everyone else on the same gig gets told it's filled
+            notify(db, row["applicant_id"], "accepted",
+                   f'Good news! {row["name"]}, you were ACCEPTED for "{row["title"]}". Contact the poster to start.',
+                   row["job_id"])
+            others = db.execute(
+                "SELECT id, user_id FROM applications WHERE job_id = ? AND id != ? AND decision = 'Pending'",
+                (row["job_id"], app_id),
+            ).fetchall()
+            for o in others:
+                notify(db, o["user_id"], "rejected",
+                       f'Not selected this time: "{row["title"]}" was filled by another applicant. Keep browsing — new gigs appear daily!',
+                       row["job_id"])
+                db.execute("UPDATE applications SET decision = 'Rejected' WHERE id = ?", (o["id"],))
+            db.execute("UPDATE jobs SET status = 'Filled' WHERE id = ?", (row["job_id"],))
+        else:
+            notify(db, row["applicant_id"], "rejected",
+                   f'Not selected this time: your application for "{row["title"]}" was declined. Don\'t give up!',
+                   row["job_id"])
+    return jsonify({"ok": True, "decision": decision})
+
+
+@app.route("/api/notifications", methods=["GET"])
+def list_notifications():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    with get_db() as db:
+        rows = db.execute(
+            "SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 100", (uid,)
+        ).fetchall()
+        unread = db.execute(
+            "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0", (uid,)
+        ).fetchone()[0]
+    return jsonify({"notifications": [dict(r) for r in rows], "unread": unread})
+
+
+@app.route("/api/notifications/read", methods=["POST"])
+def read_notifications():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ids")
+    with get_db() as db:
+        if isinstance(ids, list) and ids:
+            marks = ",".join("?" for _ in ids)
+            db.execute(
+                f"UPDATE notifications SET is_read = 1 WHERE user_id = ? AND id IN ({marks})",
+                [uid] + [int(i) for i in ids],
+            )
+        else:
+            db.execute("UPDATE notifications SET is_read = 1 WHERE user_id = ?", (uid,))
+    return jsonify({"ok": True})
+
+
+# ---- FIX: this route was missing its decorator, so it was unreachable ----
 @app.route("/api/jobs/<int:job_id>/status", methods=["PATCH"])
 def set_job_status(job_id):
     uid = current_user_id()
@@ -379,7 +494,7 @@ def set_job_status(job_id):
         return jsonify({"error": "Status must be Open or Filled"}), 400
 
     with get_db() as db:
-        row = db.execute("SELECT user_id FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        row = db.execute("SELECT user_id, status FROM jobs WHERE id = ?", (job_id,)).fetchone()
         if row is None:
             return jsonify({"error": "Job not found"}), 404
         if row["user_id"] != uid:
@@ -414,6 +529,7 @@ def save_job(job_id):
         else:
             db.execute("DELETE FROM saved_jobs WHERE user_id = ? AND job_id = ?", (uid, job_id))
     return jsonify({"ok": True})
+
 
 init_db()
 

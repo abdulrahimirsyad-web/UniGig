@@ -5,15 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>unigig — flexible student shifts & peer micro-gigs</title>
   
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
@@ -58,15 +55,122 @@
     .animate-pop-in {
       animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    .unigig-tabs-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+      margin-top: 8px;
+      margin-bottom: 32px;
+    }
+    .unigig-tab {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      background: #f3f4f6;
+      color: #374151;
+      border: none;
+    }
+    .unigig-tab:hover {
+      background: #e5e7eb;
+    }
+    .unigig-tab.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .unigig-tab.active:hover {
+      background: #2563eb;
+    }
+    @media (max-width: 639px) {
+      .unigig-tabs-row {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
+    .unigig-card-pad {
+      padding: 20px !important;
+    }
+    .unigig-form-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .unigig-section-heading {
+      margin-bottom: 16px !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <!-- ==================== CENTERED LOGIN / SIGN UP GATE ==================== -->
+  <div id="authGateView" class="hidden min-h-screen flex-1 flex items-center justify-center p-4 bg-gradient-to-b from-indigo-50/80 via-slate-50 to-white">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-xl border border-slate-200/80 overflow-hidden animate-pop-in">
+      <div class="p-6 sm:p-7 border-b border-slate-100 text-center">
+        <div class="inline-flex items-center justify-center gap-2 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-display font-extrabold text-xl shadow-xs">
+            u
+          </div>
+          <span class="font-display font-extrabold text-2xl tracking-tight text-slate-900 lowercase">
+            unigig<span class="text-indigo-600">.</span>
+          </span>
+        </div>
+        <h1 id="gateHeading" class="font-display font-bold text-lg text-slate-900">Log in to UniGig</h1>
+        <p class="text-xs text-slate-500 mt-1">Flexible campus shifts & peer micro-gigs for university students.</p>
+      </div>
+
+      <form id="gateAuthForm" onsubmit="handleGateAuthSubmit(event)" class="p-6 sm:p-7 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
+          <button type="button" id="gateLoginTabBtn" onclick="setGateAuthMode('login')"
+            class="py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all">
+            Log in
+          </button>
+          <button type="button" id="gateRegisterTabBtn" onclick="setGateAuthMode('register')"
+            class="py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all">
+            Sign up
+          </button>
+        </div>
+
+        <div id="gateUsernameWrapper" class="hidden">
+          <label for="gateUsernameInput" class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+          <input type="text" id="gateUsernameInput" placeholder="e.g., ali_um"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="gateEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+          <input type="email" id="gateEmailInput" required placeholder="ali@graduate.utm.my"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="gatePasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="gatePasswordInput" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+          <p id="gatePasswordHint" class="hidden text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
+        </div>
+
+        <div id="gateErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+        <button type="submit" id="gateSubmitBtn"
+          class="w-full py-2.5 px-5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] transition-all shadow-sm">
+          Log in
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN AUTHENTICATED APP SHELL ==================== -->
+  <div id="mainAppShell" class="hidden min-h-screen flex-1 flex flex-col">
+
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
       
-      <!-- Left: Brand Identity (Lowercase) & University Selector -->
       <div class="flex items-center gap-2 sm:gap-3">
         <a href="#" onclick="switchMainTab('feed'); return false;" class="flex items-center gap-2 group shrink-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-display font-extrabold text-lg shadow-xs group-hover:scale-105 transition-transform">
@@ -77,7 +181,6 @@
           </span>
         </a>
 
-        <!-- University Selector Dropdown + GPS Auto-Detect -->
         <div class="flex items-center gap-1.5">
           <div class="relative flex items-center">
             <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 absolute left-3 pointer-events-none"></i>
@@ -101,17 +204,31 @@
         </div>
       </div>
 
-      <!-- Right: Workspace Tabs, Account & + Post a Gig -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Activity / Notifications Tab -->
-        <button id="activityNavBtn" onclick="switchMainTab('activity')" title="Activity & Notifications"
-          class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
-          <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
-          <span class="hidden lg:inline">Activity</span>
-          <span id="notifCounterBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
-        </button>
+        <div class="relative" id="notificationBellWrapper">
+          <button id="activityNavBtn" type="button" onclick="toggleNotificationDropdown(event)" title="Notifications"
+            class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+            <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
+            <span class="hidden lg:inline">Notifications</span>
+            <span id="notifCounterBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </button>
 
-        <!-- Saved Jobs Tab -->
+          <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-pop-in">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div>
+                <h3 class="font-display font-bold text-sm text-slate-900">Notifications</h3>
+                <p class="text-[11px] text-slate-500">Application updates & decisions</p>
+              </div>
+              <button type="button" onclick="switchMainTab('activity'); closeNotificationDropdown();"
+                class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">
+                View all
+              </button>
+            </div>
+            <div id="notificationDropdownList" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+            </div>
+          </div>
+        </div>
+
         <button id="savedNavBtn" onclick="switchMainTab('saved')" title="Saved Jobs"
           class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
           <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
@@ -119,7 +236,6 @@
           <span id="savedCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
         </button>
 
-        <!-- My Postings Tab -->
         <button id="myPostingsNavBtn" onclick="switchMainTab('postings')" title="My Postings & Applicants"
           class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
           <i data-lucide="briefcase" class="w-4 h-4 text-violet-600"></i>
@@ -127,7 +243,6 @@
           <span id="postingsCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-violet-100 text-violet-700">0</span>
         </button>
 
-        <!-- My Applications Tab / Counter Badge -->
         <button id="myAppsNavBtn" onclick="switchMainTab('applications')" title="My Applications"
           class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
           <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i>
@@ -135,9 +250,7 @@
           <span id="appCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700">0</span>
         </button>
 
-        <!-- Account Login / Profile Button -->
         <div id="authNavbarControls" class="flex items-center gap-1.5">
-          <!-- Logged out state -->
           <div id="navLoggedOutGroup" class="flex items-center gap-1.5">
             <button type="button" onclick="openAuthModal('login')"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors">
@@ -149,7 +262,6 @@
             </button>
           </div>
 
-          <!-- Logged in state -->
           <div id="navLoggedInGroup" class="hidden items-center gap-1.5">
             <span id="navUsernameBadge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 max-w-[130px] truncate">
               @student
@@ -161,7 +273,6 @@
           </div>
         </div>
 
-        <!-- + Post a Gig Primary Button -->
         <button onclick="openPostGigModal()"
           class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm shadow-indigo-200 shrink-0">
           <i data-lucide="plus" class="w-4 h-4"></i>
@@ -172,7 +283,6 @@
     </div>
   </header>
 
-  <!-- ==================== HERO & SMART MATCH SUMMARY BANNER ==================== -->
   <section class="bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 pt-6 pb-4 border-b border-slate-200/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-2xs">
@@ -202,27 +312,43 @@
     </div>
   </section>
 
-  <!-- ==================== MAIN CONTENT AREA ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- VIEW 1: DISCOVER GIGS FEED -->
+    <nav aria-label="Workspace Tabs" class="unigig-tabs-row no-scrollbar">
+      <button type="button" id="tabBtnFeed" onclick="switchMainTab('feed')" class="unigig-tab active inline-flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Discover Gigs</span>
+      </button>
+      <button type="button" id="tabBtnApplications" onclick="switchMainTab('applications')" class="unigig-tab inline-flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <i data-lucide="send" class="w-4 h-4"></i>
+        <span>My Applications</span>
+      </button>
+      <button type="button" id="tabBtnPostings" onclick="switchMainTab('postings')" class="unigig-tab inline-flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <i data-lucide="briefcase" class="w-4 h-4"></i>
+        <span>My Postings</span>
+      </button>
+      <button type="button" id="tabBtnActivity" onclick="switchMainTab('activity')" class="unigig-tab inline-flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span>Activity</span>
+      </button>
+      <button type="button" id="tabBtnSaved" onclick="switchMainTab('saved')" class="unigig-tab inline-flex items-center gap-2 text-xs sm:text-sm whitespace-nowrap shrink-0">
+        <i data-lucide="bookmark" class="w-4 h-4"></i>
+        <span>Saved</span>
+      </button>
+    </nav>
+
     <div id="discoverView">
-      <!-- Category Pills (Horizontal Scroll on Mobile) -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3" id="categoryFilterBar">
-        <!-- Rendered by JS -->
+      <div class="unigig-tabs-row no-scrollbar" id="categoryFilterBar">
       </div>
 
-      <!-- Secondary Filters, Search & Sorting -->
       <div class="mt-2 mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80">
         <div class="flex flex-wrap items-center gap-2 flex-1">
-          <!-- Search Input (queries GET /api/jobs?search=TEXT) -->
           <div class="relative flex-1 min-w-[190px] sm:max-w-xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Search gigs, campus, @poster..."
               class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none transition-colors">
           </div>
 
-          <!-- Work Type Filter -->
           <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
             <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>
             <label for="workTypeFilterSelect" class="text-xs font-medium text-slate-500">Type:</label>
@@ -234,7 +360,6 @@
             </select>
           </div>
 
-          <!-- Pay Range Filter -->
           <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
             <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i>
             <label for="payFilterSelect" class="text-xs font-medium text-slate-500">Pay:</label>
@@ -247,20 +372,17 @@
             </select>
           </div>
 
-          <!-- Toggle: My Campus Only -->
           <label class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
             <input type="checkbox" id="campusOnlyToggle" onchange="renderGigs()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
             <span class="text-xs font-medium text-slate-700">My campus</span>
           </label>
 
-          <!-- Toggle: Show Filled Gigs (hidden by default) -->
           <label class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
             <input type="checkbox" id="showFilledToggle" onchange="renderGigs()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
             <span class="text-xs font-medium text-slate-700">Show filled</span>
           </label>
         </div>
 
-        <!-- Results Count & Sort -->
         <div class="flex items-center justify-between sm:justify-end gap-3">
           <span id="resultsCountText" class="text-xs font-medium text-slate-500">Loading...</span>
           <select id="sortSelect" onchange="renderGigs()" class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
@@ -271,7 +393,6 @@
         </div>
       </div>
 
-      <!-- Loading State -->
       <div id="loadingFeedState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200/80 mt-4">
         <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 animate-pulse">
           <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
@@ -280,12 +401,9 @@
         <p class="text-sm text-slate-500 mt-1">Fetching live campus gigs from the server.</p>
       </div>
 
-      <!-- Gig Cards Grid -->
       <div id="gigsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Gig cards injected dynamically via safe DOM nodes -->
       </div>
 
-      <!-- Empty State -->
       <div id="emptyFeedState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300 mt-4">
         <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="search-x" class="w-6 h-6"></i>
@@ -298,9 +416,8 @@
       </div>
     </div>
 
-    <!-- VIEW 2: MY APPLICATIONS VIEW -->
     <div id="applicationsView" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between unigig-section-heading">
         <div>
           <h2 class="font-display font-bold text-xl text-slate-900">My Applications</h2>
           <p class="text-xs sm:text-sm text-slate-500">Track the shifts and peer micro-gigs you've applied for.</p>
@@ -312,10 +429,8 @@
       </div>
 
       <div id="applicationsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Application items injected dynamically -->
       </div>
 
-      <!-- Empty Applications State -->
       <div id="emptyApplicationsState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
           <i data-lucide="send" class="w-6 h-6"></i>
@@ -328,9 +443,8 @@
       </div>
     </div>
 
-    <!-- VIEW 3: MY POSTINGS & INCOMING APPLICANTS VIEW -->
     <div id="postingsView" class="hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 unigig-section-heading">
         <div>
           <h2 class="font-display font-bold text-xl text-slate-900">My Postings & Applicants</h2>
           <p class="text-xs sm:text-sm text-slate-500">Manage gigs you've published, toggle Open/Filled status, or review student applicants.</p>
@@ -348,7 +462,6 @@
       </div>
 
       <div id="myPostingsList" class="space-y-4">
-        <!-- Poster listings & incoming applicant cards injected dynamically -->
       </div>
 
       <div id="emptyPostingsState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
@@ -363,9 +476,8 @@
       </div>
     </div>
 
-    <!-- VIEW 4: ACTIVITY & NOTIFICATIONS VIEW -->
     <div id="activityView" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between unigig-section-heading">
         <div>
           <h2 class="font-display font-bold text-xl text-slate-900">Activity & Notifications</h2>
           <p class="text-xs sm:text-sm text-slate-500">Live updates when students apply to your postings or when your gig status changes.</p>
@@ -382,7 +494,6 @@
       </div>
 
       <div id="activityList" class="space-y-3">
-        <!-- Activity items injected dynamically -->
       </div>
 
       <div id="emptyActivityState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
@@ -394,9 +505,8 @@
       </div>
     </div>
 
-    <!-- VIEW 5: SAVED / BOOKMARKED JOBS VIEW -->
     <div id="savedView" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between unigig-section-heading">
         <div>
           <h2 class="font-display font-bold text-xl text-slate-900">Saved Jobs</h2>
           <p class="text-xs sm:text-sm text-slate-500">Bookmarked shifts and micro-gigs saved for later.</p>
@@ -408,7 +518,6 @@
       </div>
 
       <div id="savedJobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Saved job cards injected dynamically -->
       </div>
 
       <div id="emptySavedState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
@@ -425,7 +534,6 @@
 
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
   <footer class="bg-white border-t border-slate-200/80 mt-12 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <div class="flex items-center gap-2">
@@ -440,11 +548,12 @@
     </div>
   </footer>
 
+  </div><!-- /#mainAppShell -->
+
   <!-- ===================================================================== -->
   <!-- MODALS & DRAWERS                                                      -->
   <!-- ===================================================================== -->
 
-  <!-- 1. MY PREFERENCES DRAWER / MODAL -->
   <div id="preferencesModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
@@ -457,8 +566,7 @@
         </button>
       </div>
 
-      <form id="preferencesForm" onsubmit="savePreferences(event)" class="p-5 sm:p-6 space-y-5">
-        <!-- Home University -->
+      <form id="preferencesForm" onsubmit="savePreferences(event)" class="p-5 sm:p-6 unigig-form-gap">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Home University</label>
           <select id="prefUniversity" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none">
@@ -470,15 +578,12 @@
           </select>
         </div>
 
-        <!-- Skills Selection (Multi-select Pills) -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">My Skills & Interests</label>
           <div id="prefSkillsContainer" class="flex flex-wrap gap-2">
-            <!-- Skill toggles injected dynamically -->
           </div>
         </div>
 
-        <!-- Preferred Frequency / Schedule -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Preferred Schedule / Frequency</label>
           <div class="grid grid-cols-3 gap-2">
@@ -503,7 +608,6 @@
           </div>
         </div>
 
-        <!-- Minimum Desired Pay -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="prefMinPay" class="text-xs font-bold uppercase tracking-wider text-slate-500">Minimum Target Pay (RM)</label>
@@ -531,7 +635,6 @@
     </div>
   </div>
 
-  <!-- 2. + POST A GIG MODAL -->
   <div id="postGigModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
@@ -544,7 +647,7 @@
         </button>
       </div>
 
-      <form id="postGigForm" onsubmit="handleCreateGig(event)" class="p-5 sm:p-6 space-y-4">
+      <form id="postGigForm" onsubmit="handleCreateGig(event)" class="p-5 sm:p-6 unigig-form-gap">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title *</label>
           <input type="text" id="newGigTitle" required placeholder="e.g., Library Book Shelving & Counter Assistant"
@@ -599,7 +702,6 @@
             class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Inline Error Box for API validation errors -->
         <div id="postGigErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
 
         <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
@@ -614,7 +716,6 @@
     </div>
   </div>
 
-  <!-- 3. QUICK APPLY MODAL (APPLICANT DETAILS + SHORT MESSAGE) -->
   <div id="applyModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
@@ -627,7 +728,7 @@
         </button>
       </div>
 
-      <form id="applyForm" onsubmit="submitApplication(event)" class="p-5 sm:p-6 space-y-3.5">
+      <form id="applyForm" onsubmit="submitApplication(event)" class="p-5 sm:p-6 unigig-form-gap">
         <input type="hidden" id="applyGigId">
 
         <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-900 flex items-start gap-2.5">
@@ -641,27 +742,22 @@
             class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Email *</label>
-            <input type="email" id="applyEmail" required placeholder="aina@student.edu.my"
-              class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
-            <input type="tel" id="applyPhone" required placeholder="0123456789"
-              class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
-          </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+          <input type="tel" id="applyPhone" required maxlength="30" placeholder="0123456789"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Message & Availability *</label>
-          <textarea id="applyPitch" rows="3" required placeholder="Hi! I'm free after 3pm on weekdays and live near campus..."
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / why you're a good fit *</label>
+          <textarea id="applyPitch" rows="3" required maxlength="1000" placeholder="Hi! I'm free after 3pm on weekdays and live near campus..."
             class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
         </div>
 
-        <!-- Inline Error Box for Apply API errors -->
+        <p id="applyAccountEmailHelper" class="text-[11px] text-slate-500">
+          Your contact email will be shared with the poster automatically.
+        </p>
+
         <div id="applyErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
 
         <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
@@ -676,7 +772,6 @@
     </div>
   </div>
 
-  <!-- 4. GIG DETAILS, APPLICANTS & REPORT MODAL -->
   <div id="detailsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3">
@@ -691,7 +786,6 @@
       </div>
 
       <div class="p-5 sm:p-6 space-y-4">
-        <!-- Metadata grid -->
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-xs">
           <div>
             <span class="text-slate-400 block">Pay Rate</span>
@@ -711,16 +805,13 @@
           </div>
         </div>
 
-        <!-- Description -->
         <div class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line" id="detailDescription">
           Loading description...
         </div>
 
-        <!-- Match Explanation Callout -->
         <div id="detailMatchBox" class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
         </div>
 
-        <!-- Poster Controls & Applicants Section (visible to job owner) -->
         <div id="detailOwnerSection" class="hidden p-4 rounded-2xl bg-violet-50/60 border border-violet-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -732,11 +823,9 @@
             </button>
           </div>
           <div id="detailApplicantsList" class="space-y-2 pt-2 border-t border-violet-200/60">
-            <!-- Applicants list injected dynamically -->
           </div>
         </div>
 
-        <!-- Report Listing Safety Strip -->
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <button id="reportListingBtn" onclick="toggleReportForm()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors">
@@ -756,7 +845,6 @@
           <div id="detailApplyAction"></div>
         </div>
 
-        <!-- Inline Confirm Delete Prompt -->
         <div id="detailDeleteConfirmBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
           <p class="text-xs font-semibold text-rose-800">Are you sure you want to delete this job permanently?</p>
           <div class="flex justify-end gap-2">
@@ -765,7 +853,6 @@
           </div>
         </div>
 
-        <!-- Inline Report Reason Form -->
         <div id="reportFormBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
           <p class="text-xs font-semibold text-rose-800">Flag this listing for campus safety review</p>
           <select id="reportReasonSelect" class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs text-slate-700 focus:outline-none">
@@ -783,7 +870,6 @@
     </div>
   </div>
 
-  <!-- 5. STUDENT ACCOUNT (LOGIN / REGISTER) MODAL -->
   <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
@@ -796,8 +882,7 @@
         </button>
       </div>
 
-      <!-- Login / Sign Up Form -->
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-5 sm:p-6 space-y-4">
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-5 sm:p-6 unigig-form-gap">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
           <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all">
             Log in
@@ -840,13 +925,13 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC (FLASK REST API INTEGRATED)              -->
-  <!-- ===================================================================== -->
   <script>
+    // ============================================================
+    // UNIGIG FRONTEND — FULL CORRECTED JAVASCRIPT
+    // ============================================================
+
     // 1. CONSTANTS, CAMPUS COORDINATES & AVAILABLE SKILLS
     const CAMPUS_LOCATIONS = [
       { name: 'Universiti Malaya (UM)', lat: 3.1209, lng: 101.6538 },
@@ -898,7 +983,6 @@
 
     let selectedCategory = 'All';
 
-    // Account & Workspace State (Saved Jobs kept; Applications, Activity & Statuses live from Flask API)
     const STORAGE_KEYS = {
       saved: 'unigig_saved_jobs_v1'
     };
@@ -915,67 +999,183 @@
     function saveState(key, val) {
       try {
         sessionStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {
-        // Ignore storage quota restrictions
-      }
+      } catch (e) {}
     }
 
-    function getSeenStorageKey() {
-      return currentUser && currentUser.id != null ? `unigig_seen_${currentUser.id}` : null;
-    }
-
-    function getLastSeenActivityId() {
-      const key = getSeenStorageKey();
-      if (!key) return 0;
-      try {
-        const val = localStorage.getItem(key);
-        return val ? Number(val) || 0 : 0;
-      } catch (e) {
-        return 0;
-      }
-    }
-
-    function setLastSeenActivityId(maxId) {
-      const key = getSeenStorageKey();
-      if (!key) return;
-      try {
-        localStorage.setItem(key, String(maxId));
-      } catch (e) {
-        // Ignore storage errors
-      }
-    }
-
-    let currentUser = null; // { id, username, email } or null
+    let currentUser = null;
     let myApplications = [];
     let receivedApplications = [];
+    let notificationsList = [];
+    let unreadNotificationsCount = 0;
+    let notificationPollInterval = null;
     let savedJobIds = loadState(STORAGE_KEYS.saved, []);
     let pendingDeleteJobId = null;
+    let gateAuthMode = 'login';
+    let currentDetailsJobId = null;
 
-    // 3. INITIALIZATION
+    // 3. INITIALIZATION (LOGIN GATE ON LOAD)
     document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('notificationBellWrapper');
+        const dropdown = document.getElementById('notificationDropdown');
+        if (wrapper && dropdown && !wrapper.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+      await checkSessionAndRender();
+    });
+
+    async function checkSessionAndRender() {
+      try {
+        const response = await fetch('/api/me');
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data && data.user) {
+          currentUser = data.user;
+          await renderAuthenticatedApp();
+          return;
+        }
+      } catch (err) {}
+      currentUser = null;
+      showAuthGate('login');
+    }
+
+    function showAuthGate(mode = 'login') {
+      if (notificationPollInterval) {
+        clearInterval(notificationPollInterval);
+        notificationPollInterval = null;
+      }
+      document.getElementById('mainAppShell').classList.add('hidden');
+      const gateEl = document.getElementById('authGateView');
+      gateEl.classList.remove('hidden');
+      document.getElementById('gateAuthForm').reset();
+      document.getElementById('gateErrorBox').classList.add('hidden');
+      setGateAuthMode(mode);
+      lucide.createIcons();
+    }
+
+    function setGateAuthMode(mode) {
+      gateAuthMode = mode;
+      const loginTab = document.getElementById('gateLoginTabBtn');
+      const regTab = document.getElementById('gateRegisterTabBtn');
+      const userWrap = document.getElementById('gateUsernameWrapper');
+      const userInput = document.getElementById('gateUsernameInput');
+      const passInput = document.getElementById('gatePasswordInput');
+      const passHint = document.getElementById('gatePasswordHint');
+      const heading = document.getElementById('gateHeading');
+      const submitBtn = document.getElementById('gateSubmitBtn');
+      document.getElementById('gateErrorBox').classList.add('hidden');
+
+      if (mode === 'register') {
+        regTab.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all';
+        loginTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all';
+        userWrap.classList.remove('hidden');
+        userInput.required = true;
+        passInput.minLength = 8;
+        passHint.classList.remove('hidden');
+        heading.textContent = 'Create your UniGig account';
+        submitBtn.textContent = 'Sign up';
+      } else {
+        loginTab.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all';
+        regTab.className = 'py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all';
+        userWrap.classList.add('hidden');
+        userInput.required = false;
+        passInput.removeAttribute('minlength');
+        passHint.classList.add('hidden');
+        heading.textContent = 'Log in to UniGig';
+        submitBtn.textContent = 'Log in';
+      }
+    }
+
+    // FIXED: robust login/register handling
+    async function handleGateAuthSubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('gateErrorBox');
+      const submitBtn = document.getElementById('gateSubmitBtn');
+      errorBox.classList.add('hidden');
+
+      const email = document.getElementById('gateEmailInput').value.trim();
+      const password = document.getElementById('gatePasswordInput').value;
+      const username = document.getElementById('gateUsernameInput').value.trim();
+
+      const endpoint = gateAuthMode === 'register' ? '/api/register' : '/api/login';
+      const body = gateAuthMode === 'register'
+        ? { username, email, password }
+        : { email, password };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = gateAuthMode === 'register' ? 'Signing up...' : 'Logging in...';
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          errorBox.textContent = data.error || 'Authentication failed. Please try again.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        // Always confirm via /api/me — server is source of truth
+        const meRes = await fetch('/api/me');
+        const meData = await meRes.json().catch(() => ({}));
+        currentUser = meData.user || (data && data.user) || null;
+
+        if (!currentUser) {
+          errorBox.textContent = 'Login succeeded but session could not be read. Please refresh.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        await renderAuthenticatedApp();
+      } catch (err) {
+        errorBox.textContent = 'Network error. Please try again.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = gateAuthMode === 'register' ? 'Sign up' : 'Log in';
+      }
+    }
+
+    async function renderAuthenticatedApp() {
+      document.getElementById('authGateView').classList.add('hidden');
+      document.getElementById('mainAppShell').classList.remove('hidden');
+
       renderCategoryBar();
       renderPreferenceSkills();
       updatePreferenceBanner();
       updateAccountUI();
       updateWorkspaceBadges();
-      await fetchCurrentUser();
-      await Promise.all([fetchJobs(), fetchApplicationsData(false)]);
+      await Promise.all([fetchJobs(), fetchApplicationsData(false), fetchNotifications(false)]);
+      startNotificationPolling();
       lucide.createIcons();
-    });
+    }
 
-    // Helper: Parse JSON response & handle 401 globally
+    function startNotificationPolling() {
+      if (notificationPollInterval) {
+        clearInterval(notificationPollInterval);
+      }
+      notificationPollInterval = setInterval(() => {
+        if (currentUser) {
+          fetchNotifications(false);
+        }
+      }, 30000);
+    }
+
     async function apiFetch(url, options = {}) {
       const response = await fetch(url, options);
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) {
         currentUser = null;
-        updateAccountUI();
-        openAuthModal('login');
+        showAuthGate('login');
       }
       return { response, data };
     }
 
-    // 1. ON PAGE LOAD: GET /api/me
     async function fetchCurrentUser() {
       try {
         const { response, data } = await apiFetch('/api/me');
@@ -991,7 +1191,7 @@
       updateWorkspaceBadges();
     }
 
-    // 4. GPS CAMPUS AUTO-DETECTION (PHONE / BROWSER GEOLOCATION)
+    // 4. GPS CAMPUS AUTO-DETECTION
     function haversineKm(lat1, lon1, lat2, lon2) {
       const toRad = deg => (deg * Math.PI) / 180;
       const R = 6371;
@@ -1044,7 +1244,7 @@
       );
     }
 
-    // 5. API INTEGRATION: LOAD JOBS FROM FLASK BACKEND
+    // 5. API INTEGRATION: LOAD JOBS
     async function fetchJobs() {
       const searchText = document.getElementById('searchInput').value.trim();
       const categoryParam = selectedCategory || 'All';
@@ -1107,18 +1307,177 @@
 
         if (mine !== null) myApplications = mine;
         if (received !== null) receivedApplications = received;
-      } catch (err) {
-        // Keep existing arrays on transient network failure
-      }
-
-      if (activeMainTab === 'activity') {
-        markAllNotificationsRead(false);
-      }
+      } catch (err) {}
 
       updateWorkspaceBadges();
       if (activeMainTab === 'applications') renderApplications();
       if (activeMainTab === 'postings') renderMyPostings();
       if (activeMainTab === 'activity') renderActivity();
+    }
+
+    async function fetchNotifications(triggerLoginOn401 = false) {
+      if (!currentUser) {
+        notificationsList = [];
+        unreadNotificationsCount = 0;
+        updateWorkspaceBadges();
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/notifications');
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          currentUser = null;
+          updateAccountUI();
+          if (triggerLoginOn401) openAuthModal('login');
+          return;
+        }
+        if (res.ok && data) {
+          notificationsList = Array.isArray(data.notifications) ? data.notifications : [];
+          unreadNotificationsCount = typeof data.unread === 'number'
+            ? data.unread
+            : notificationsList.filter(n => !n.is_read).length;
+        }
+      } catch (err) {}
+
+      updateWorkspaceBadges();
+      renderNotificationDropdownList();
+      if (activeMainTab === 'activity') renderActivity();
+    }
+
+    async function markNotificationsRead(ids = null, notifyUser = false) {
+      if (!currentUser) return;
+      const payload = Array.isArray(ids) && ids.length > 0 ? { ids } : {};
+
+      try {
+        const res = await fetch('/api/notifications/read', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          if (payload.ids) {
+            const idSet = new Set(payload.ids.map(String));
+            notificationsList = notificationsList.map(n =>
+              idSet.has(String(n.id)) ? { ...n, is_read: true } : n
+            );
+            unreadNotificationsCount = notificationsList.filter(n => !n.is_read).length;
+          } else {
+            notificationsList = notificationsList.map(n => ({ ...n, is_read: true }));
+            unreadNotificationsCount = 0;
+          }
+          updateWorkspaceBadges();
+          renderNotificationDropdownList();
+          if (activeMainTab === 'activity') renderActivity();
+          if (notifyUser) showToast('All notifications marked as read.');
+        }
+      } catch (err) {}
+    }
+
+    function markAllNotificationsRead() {
+      markNotificationsRead([], true);
+    }
+
+    function toggleNotificationDropdown(event) {
+      if (event) event.stopPropagation();
+      const dropdown = document.getElementById('notificationDropdown');
+      if (!dropdown) return;
+      const isHidden = dropdown.classList.contains('hidden');
+
+      if (isHidden) {
+        dropdown.classList.remove('hidden');
+        renderNotificationDropdownList();
+        fetchNotifications(false).then(() => {
+          if (unreadNotificationsCount > 0 || notificationsList.some(n => !n.is_read)) {
+            markNotificationsRead([], false);
+          }
+        });
+      } else {
+        dropdown.classList.add('hidden');
+      }
+    }
+
+    function closeNotificationDropdown() {
+      const dropdown = document.getElementById('notificationDropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+    }
+
+    function getNotificationStyle(type) {
+      if (type === 'accepted') {
+        return { icon: 'check-circle-2', wrapClass: 'bg-emerald-100 text-emerald-700' };
+      }
+      if (type === 'rejected') {
+        return { icon: 'x-circle', wrapClass: 'bg-slate-200 text-slate-600' };
+      }
+      return { icon: 'user-plus', wrapClass: 'bg-amber-100 text-amber-700' };
+    }
+
+    function renderNotificationDropdownList() {
+      const listEl = document.getElementById('notificationDropdownList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (notificationsList.length === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'p-6 text-center text-xs text-slate-400';
+        emptyDiv.textContent = 'No notifications yet.';
+        listEl.appendChild(emptyDiv);
+        return;
+      }
+
+      const sorted = [...notificationsList].sort((a, b) => {
+        const dA = parseUtcDate(a.created_at);
+        const dB = parseUtcDate(b.created_at);
+        const tA = dA ? dA.getTime() : Number(a.id) || 0;
+        const tB = dB ? dB.getTime() : Number(b.id) || 0;
+        return tB - tA;
+      });
+
+      sorted.forEach(notif => {
+        const style = getNotificationStyle(notif.type);
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = `w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-3 ${
+          !notif.is_read ? 'bg-indigo-50/40' : 'bg-white'
+        }`;
+        itemBtn.addEventListener('click', () => {
+          closeNotificationDropdown();
+          if (notif.type === 'new_application') {
+            switchMainTab('postings');
+          } else if (notif.type === 'accepted' || notif.type === 'rejected') {
+            switchMainTab('applications');
+          } else if (notif.job_id != null) {
+            openDetailsModal(notif.job_id);
+          }
+        });
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = `w-8 h-8 rounded-xl ${style.wrapClass} flex items-center justify-center shrink-0 mt-0.5`;
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', style.icon);
+        icon.className = 'w-4 h-4';
+        iconWrap.appendChild(icon);
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+
+        const msgP = document.createElement('p');
+        msgP.className = 'text-xs font-medium text-slate-800 leading-snug';
+        msgP.textContent = notif.message || '';
+
+        const timeP = document.createElement('p');
+        timeP.className = 'text-[11px] text-slate-400 mt-1';
+        timeP.textContent = formatRelativeTime(notif.created_at);
+
+        body.appendChild(msgP);
+        body.appendChild(timeP);
+
+        itemBtn.appendChild(iconWrap);
+        itemBtn.appendChild(body);
+        listEl.appendChild(itemBtn);
+      });
+
+      lucide.createIcons();
     }
 
     function handleSearchInput() {
@@ -1128,7 +1487,7 @@
       }, 250);
     }
 
-    // 6. HELPERS: PARSE NUMERIC PAY, RELATIVE POSTED DATE, METADATA & OWNERSHIP
+    // 6. HELPERS
     function parseNumericPay(payStr) {
       if (typeof payStr === 'number') return payStr;
       if (!payStr) return 0;
@@ -1136,7 +1495,6 @@
       return match ? parseFloat(match[1]) : 0;
     }
 
-    // Parse UTC timestamp "YYYY-MM-DD HH:MM:SS" explicitly as UTC
     function parseUtcDate(createdAt) {
       if (!createdAt) return null;
       const str = String(createdAt).trim();
@@ -1162,9 +1520,7 @@
       if (diffDay < 30) return `Posted ${diffDay} ${diffDay === 1 ? 'day' : 'days'} ago`;
 
       return 'Posted ' + parsed.toLocaleDateString('en-MY', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
+        day: 'numeric', month: 'short', year: 'numeric'
       });
     }
 
@@ -1173,17 +1529,9 @@
       return String(raw).startsWith('@') ? String(raw) : `@${raw}`;
     }
 
-    function getJobStatus(job) {
-      return job.status || 'Open';
-    }
-
-    function getJobWorkType(job) {
-      return job.work_type || 'Part-time';
-    }
-
-    function isJobOwnedByCurrentUser(job) {
-      return Boolean(job.is_owner);
-    }
+    function getJobStatus(job) { return job.status || 'Open'; }
+    function getJobWorkType(job) { return job.work_type || 'Part-time'; }
+    function isJobOwnedByCurrentUser(job) { return Boolean(job.is_owner); }
 
     // 7. SMART MATCHING ENGINE
     function calculateMatch(job) {
@@ -1221,7 +1569,7 @@
       return { score, explanation };
     }
 
-    // 8. RENDER CATEGORY FILTER PILLS (ALWAYS SENDS "All" WHEN UNSELECTED)
+    // 8. CATEGORY FILTER PILLS
     function renderCategoryBar() {
       const bar = document.getElementById('categoryFilterBar');
       bar.innerHTML = '';
@@ -1230,16 +1578,12 @@
         const isActive = selectedCategory === cat.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-          isActive
-            ? 'bg-slate-900 text-white shadow-2xs'
-            : 'bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-100'
-        }`;
+        btn.className = `unigig-tab ${isActive ? 'active' : ''} inline-flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0`;
         btn.addEventListener('click', () => selectCategory(cat.id));
 
         const icon = document.createElement('i');
         icon.setAttribute('data-lucide', cat.icon);
-        icon.className = `w-3.5 h-3.5 ${isActive ? 'text-indigo-300' : 'text-slate-400'}`;
+        icon.className = `w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`;
 
         const label = document.createElement('span');
         label.textContent = cat.label;
@@ -1258,7 +1602,7 @@
       fetchJobs();
     }
 
-    // 9. BUILD REUSABLE GIG CARD ELEMENT (SAFE DOM CREATION WITH textContent)
+    // 9. GIG CARD ELEMENT
     function buildGigCardElement(job) {
       const status = getJobStatus(job);
       const isFilled = status === 'Filled';
@@ -1275,9 +1619,8 @@
           : 'bg-slate-100 text-slate-700 border-slate-200';
 
       const card = document.createElement('article');
-      card.className = `bg-white rounded-3xl border ${isFilled ? 'border-slate-200/70 opacity-80' : 'border-slate-200/90 hover:shadow-md hover:border-indigo-200'} p-5 flex flex-col justify-between transition-all group`;
+      card.className = `bg-white rounded-3xl border ${isFilled ? 'border-slate-200/70 opacity-80' : 'border-slate-200/90 hover:shadow-md hover:border-indigo-200'} unigig-card-pad flex flex-col justify-between transition-all group`;
 
-      // Top section
       const topDiv = document.createElement('div');
 
       const headerRow = document.createElement('div');
@@ -1317,7 +1660,6 @@
       matchBadge.appendChild(sparkIcon);
       matchBadge.appendChild(matchText);
 
-      // Bookmark / Save button
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.title = isSaved ? 'Remove from Saved' : 'Save Job';
@@ -1338,18 +1680,15 @@
       headerRow.appendChild(leftBadges);
       headerRow.appendChild(rightControls);
 
-      // Title
       const titleEl = document.createElement('h3');
       titleEl.className = 'font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors cursor-pointer leading-snug mb-1.5';
       titleEl.textContent = job.title || 'Untitled Gig';
       titleEl.addEventListener('click', () => openDetailsModal(job.id));
 
-      // Posted Date + Poster Info ("Posted 2 days ago by @ali")
       const metaLine = document.createElement('p');
       metaLine.className = 'text-[11px] font-medium text-slate-400 mb-2.5';
       metaLine.textContent = `${formatRelativeTime(job.created_at)} by ${posterHandle}`;
 
-      // Location row
       const locRow = document.createElement('div');
       locRow.className = 'flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-3';
       const locSpan = document.createElement('span');
@@ -1363,7 +1702,6 @@
       locSpan.appendChild(locText);
       locRow.appendChild(locSpan);
 
-      // Short description preview
       const descPreview = document.createElement('p');
       descPreview.className = 'text-xs text-slate-500 line-clamp-2 mb-4';
       descPreview.textContent = job.description || '';
@@ -1374,10 +1712,8 @@
       topDiv.appendChild(locRow);
       topDiv.appendChild(descPreview);
 
-      // Bottom section
       const bottomDiv = document.createElement('div');
 
-      // Pay & Contact box
       const payBox = document.createElement('div');
       payBox.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-3';
 
@@ -1396,7 +1732,6 @@
       payTop.appendChild(contactBadge);
       payBox.appendChild(payTop);
 
-      // Match reason line
       const reasonLine = document.createElement('p');
       reasonLine.className = 'text-[11px] font-medium text-slate-500 flex items-center gap-1.5 mb-4 truncate';
       const checkIcon = document.createElement('i');
@@ -1408,7 +1743,6 @@
       reasonLine.appendChild(checkIcon);
       reasonLine.appendChild(reasonSpan);
 
-      // Actions row
       const actionsRow = document.createElement('div');
       actionsRow.className = 'flex items-center gap-2 pt-1';
 
@@ -1474,7 +1808,7 @@
       return card;
     }
 
-    // 10. RENDER MAIN GIG FEED
+    // 10. RENDER MAIN FEED
     function renderGigs() {
       const grid = document.getElementById('gigsGrid');
       const loadingState = document.getElementById('loadingFeedState');
@@ -1505,7 +1839,6 @@
         match: calculateMatch(job)
       }));
 
-      // Hide Filled gigs by default unless "Show filled" is checked
       if (!showFilled) {
         enriched = enriched.filter(j => getJobStatus(j) !== 'Filled');
       }
@@ -1553,7 +1886,7 @@
       lucide.createIcons();
     }
 
-    // 11. SAVED / BOOKMARKED JOBS FLOW
+    // 11. SAVED JOBS
     function toggleSaveJob(jobId) {
       const idStr = String(jobId);
       const exists = savedJobIds.some(id => String(id) === idStr);
@@ -1594,7 +1927,7 @@
       lucide.createIcons();
     }
 
-    // 12. STUDENT ACCOUNTS (LOGIN / SIGN UP / LOGOUT)
+    // 12. AUTH MODAL
     function openAuthModal(mode = 'login') {
       document.getElementById('authForm').reset();
       document.getElementById('authErrorBox').classList.add('hidden');
@@ -1668,24 +2001,28 @@
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          const errMsg = data.error || 'Authentication failed. Please check your details.';
-          errorBox.textContent = errMsg;
+          errorBox.textContent = data.error || 'Authentication failed. Please check your details.';
           errorBox.classList.remove('hidden');
           return;
         }
 
-        if (data && data.user) {
-          currentUser = data.user;
-        } else {
-          await fetchCurrentUser();
+        const meRes = await fetch('/api/me');
+        const meData = await meRes.json().catch(() => ({}));
+        currentUser = meData.user || (data && data.user) || null;
+
+        if (!currentUser) {
+          errorBox.textContent = 'Login succeeded but session could not be read. Please refresh.';
+          errorBox.classList.remove('hidden');
+          return;
         }
 
         updateAccountUI();
         closeModal('authModal');
-        await Promise.all([fetchJobs(), fetchApplicationsData(false)]);
+        await Promise.all([fetchJobs(), fetchApplicationsData(false), fetchNotifications(false)]);
+        startNotificationPolling();
         showToast(authMode === 'register'
-          ? `Welcome to UniGig, @${currentUser ? currentUser.username : username}!`
-          : `Logged in as @${currentUser ? currentUser.username : email}`);
+          ? `Welcome to UniGig, @${currentUser.username}!`
+          : `Logged in as @${currentUser.username}`);
       } catch (err) {
         errorBox.textContent = 'Network error. Please try again.';
         errorBox.classList.remove('hidden');
@@ -1697,29 +2034,12 @@
 
     async function handleLogout() {
       try {
-        const response = await fetch('/api/logout', {
+        await fetch('/api/logout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' }
         });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          showToast(data.error || 'Failed to log out.', true);
-          return;
-        }
-      } catch (err) {
-        // Proceed with local UI reset if offline
-      }
-
-      currentUser = null;
-      myApplications = [];
-      receivedApplications = [];
-      updateAccountUI();
-      updateWorkspaceBadges();
-      await fetchJobs();
-      if (activeMainTab === 'applications') renderApplications();
-      if (activeMainTab === 'postings') renderMyPostings();
-      if (activeMainTab === 'activity') renderActivity();
-      showToast('Logged out.');
+      } catch (err) {}
+      window.location.reload();
     }
 
     function updateAccountUI() {
@@ -1742,7 +2062,7 @@
       }
     }
 
-    // 13. UNIVERSITY & PREFERENCES SYNC
+    // 13. PREFERENCES
     function handleNavUniversityChange(uni) {
       userPreferences.university = uni;
       document.getElementById('prefUniversity').value = uni;
@@ -1851,8 +2171,7 @@
       fetchJobs();
     }
 
-
-    // 14. POST A GIG FLOW (REQUIRES LOGIN, POST /api/jobs)
+    // 14. POST A GIG
     function openPostGigModal() {
       if (!currentUser) {
         showToast('Please log in to post a job.', true);
@@ -1896,9 +2215,7 @@
       try {
         const { response, data: result } = await apiFetch('/api/jobs', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
 
@@ -1915,29 +2232,30 @@
           return;
         }
 
-        const createdId = result.id || (result.job && result.job.id);
-        if (createdId != null) {
-          // Status comes directly from backend GET /api/jobs
-        }
-
         closeModal('postGigModal');
         switchMainTab('feed');
         selectedCategory = 'All';
         renderCategoryBar();
         document.getElementById('sortSelect').value = 'newest';
         await fetchJobs();
-                showToast('Job posted successfully!');
+        showToast('Job posted successfully!');
       } catch (err) {
-        errorBox.textContent = 'Network error while publishing. Please try again.';
+        errorBox.textContent = 'Network error while posting job. Please try again.';
         errorBox.classList.remove('hidden');
+        showToast('Network error while posting job.', true);
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Publish to Feed';
       }
     }
 
-    // 15. APPLY FLOW (POST /api/jobs/ID/apply)
+    // 15. APPLY FLOW
     function openApplyModal(gigId) {
+      if (!currentUser) {
+        showToast('Please log in to apply.', true);
+        openAuthModal('login');
+        return;
+      }
       const gig = jobsData.find(g => String(g.id) === String(gigId));
       if (!gig) return;
 
@@ -1946,9 +2264,12 @@
       document.getElementById('applyForm').reset();
       document.getElementById('applyErrorBox').classList.add('hidden');
 
-      if (currentUser) {
-        document.getElementById('applyFullName').value = currentUser.username || '';
-        document.getElementById('applyEmail').value = currentUser.email || '';
+      const emailHelper = document.getElementById('applyAccountEmailHelper');
+      document.getElementById('applyFullName').value = currentUser.username || '';
+      if (emailHelper) {
+        emailHelper.textContent = currentUser.email
+          ? `Your contact email (${currentUser.email}) will be shared with the poster automatically.`
+          : 'Your contact email will be shared with the poster automatically.';
       }
 
       openModal('applyModal');
@@ -1963,7 +2284,6 @@
 
       const payload = {
         name: document.getElementById('applyFullName').value.trim(),
-        email: document.getElementById('applyEmail').value.trim(),
         phone: document.getElementById('applyPhone').value.trim(),
         message: document.getElementById('applyPitch').value.trim()
       };
@@ -1992,7 +2312,7 @@
 
         closeModal('applyModal');
         closeModal('detailsModal');
-        await Promise.all([fetchJobs(), fetchApplicationsData(false)]);
+        await Promise.all([fetchJobs(), fetchApplicationsData(false), fetchNotifications(false)]);
         showToast('Application sent');
       } catch (err) {
         errorBox.textContent = 'Network error while sending application. Please try again.';
@@ -2003,23 +2323,15 @@
       }
     }
 
-    // 16. WORKSPACE TABS & BADGES (FEED / ACTIVITY / SAVED / MY POSTINGS / MY APPLICATIONS)
-    function getMySubmittedApplications() {
-      return myApplications;
-    }
-
-    function getMyOwnedPostings() {
-      return jobsData.filter(job => isJobOwnedByCurrentUser(job));
-    }
+    // 16. TAB SWITCHING & BADGES
+    function getMySubmittedApplications() { return myApplications; }
+    function getMyOwnedPostings() { return jobsData.filter(job => isJobOwnedByCurrentUser(job)); }
 
     function updateWorkspaceBadges() {
       const appCount = myApplications.length;
       const postCount = getMyOwnedPostings().length;
       const savedCount = savedJobIds.length;
-      const lastSeenId = getLastSeenActivityId();
-      const unreadNotifs = currentUser
-        ? receivedApplications.filter(item => Number(item.id) > lastSeenId).length
-        : 0;
+      const unreadNotifs = currentUser ? unreadNotificationsCount : 0;
 
       document.getElementById('appCounterBadge').textContent = appCount;
       document.getElementById('postingsCounterBadge').textContent = postCount;
@@ -2052,6 +2364,14 @@
         saved: document.getElementById('savedNavBtn')
       };
 
+      const workspaceTabBtns = {
+        feed: document.getElementById('tabBtnFeed'),
+        applications: document.getElementById('tabBtnApplications'),
+        postings: document.getElementById('tabBtnPostings'),
+        activity: document.getElementById('tabBtnActivity'),
+        saved: document.getElementById('tabBtnSaved')
+      };
+
       Object.entries(views).forEach(([key, el]) => {
         if (!el) return;
         if (key === tab) el.classList.remove('hidden');
@@ -2067,6 +2387,12 @@
         }
       });
 
+      Object.entries(workspaceTabBtns).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === tab) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
       if (tab === 'applications') {
         renderApplications();
         fetchApplicationsData(true);
@@ -2074,9 +2400,12 @@
         renderMyPostings();
         fetchApplicationsData(true);
       } else if (tab === 'activity') {
-        markAllNotificationsRead(false);
         renderActivity();
-        fetchApplicationsData(true);
+        fetchNotifications(true).then(() => {
+          if (unreadNotificationsCount > 0 || notificationsList.some(n => !n.is_read)) {
+            markNotificationsRead([], false);
+          }
+        });
       } else if (tab === 'saved') {
         renderSavedJobs();
       } else {
@@ -2084,6 +2413,32 @@
       }
 
       lucide.createIcons();
+    }
+
+    function buildDecisionBadgeElement(decisionRaw) {
+      const decision = decisionRaw || 'Pending';
+      const badge = document.createElement('span');
+      const icon = document.createElement('i');
+      const text = document.createElement('span');
+      text.textContent = decision;
+
+      if (decision === 'Accepted') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+        icon.setAttribute('data-lucide', 'check-circle');
+        icon.className = 'w-3 h-3';
+      } else if (decision === 'Rejected') {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 shrink-0';
+        icon.setAttribute('data-lucide', 'x-circle');
+        icon.className = 'w-3 h-3';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+        icon.setAttribute('data-lucide', 'clock');
+        icon.className = 'w-3 h-3';
+      }
+
+      badge.appendChild(icon);
+      badge.appendChild(text);
+      return badge;
     }
 
     function renderApplications() {
@@ -2101,7 +2456,7 @@
 
       myApps.forEach(app => {
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 space-y-3 shadow-2xs';
+        card.className = 'bg-white rounded-3xl border border-slate-200/90 unigig-card-pad space-y-3 shadow-2xs';
 
         const top = document.createElement('div');
         top.className = 'flex items-start justify-between gap-2';
@@ -2123,21 +2478,10 @@
         leftInfo.appendChild(h3);
         leftInfo.appendChild(sub);
 
-        const jobStatus = app.status || 'Open';
-        const statusBadge = document.createElement('span');
-        statusBadge.className = jobStatus === 'Filled'
-          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0'
-          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
-        const icon = document.createElement('i');
-        icon.setAttribute('data-lucide', jobStatus === 'Filled' ? 'info' : 'check-circle');
-        icon.className = 'w-3 h-3';
-        const statusText = document.createElement('span');
-        statusText.textContent = jobStatus;
-        statusBadge.appendChild(icon);
-        statusBadge.appendChild(statusText);
+        const decisionBadge = buildDecisionBadgeElement(app.decision);
 
         top.appendChild(leftInfo);
-        top.appendChild(statusBadge);
+        top.appendChild(decisionBadge);
 
         const noteBox = document.createElement('div');
         noteBox.className = 'bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 border border-slate-100';
@@ -2179,7 +2523,44 @@
       lucide.createIcons();
     }
 
-    // 17. MY POSTINGS & INCOMING APPLICANTS MANAGEMENT (PATCH /api/jobs/ID/status)
+    // 17. POSTINGS & APPLICANT DECISIONS
+    async function handleApplicationDecision(appId, decision, onDone = null) {
+      try {
+        const { response, data } = await apiFetch(`/api/applications/${encodeURIComponent(appId)}/decision`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision })
+        });
+
+        if (response.status === 401) {
+          closeModal('detailsModal');
+          return;
+        }
+
+        if (!response.ok) {
+          showToast(data.error || 'Could not update application decision.', true);
+          return;
+        }
+
+        await Promise.all([fetchApplicationsData(false), fetchNotifications(false), fetchJobs()]);
+
+        if (activeMainTab === 'postings') renderMyPostings();
+        if (activeMainTab === 'applications') renderApplications();
+        if (activeMainTab === 'activity') renderActivity();
+
+        // Refresh details modal applicant list if it's still open for the same job
+        const detailsModal = document.getElementById('detailsModal');
+        if (detailsModal && !detailsModal.classList.contains('hidden') && currentDetailsJobId) {
+          renderDetailsApplicants(currentDetailsJobId);
+        }
+
+        showToast(`Application ${decision.toLowerCase()}.`);
+        if (typeof onDone === 'function') onDone();
+      } catch (err) {
+        showToast('Network error while updating decision.', true);
+      }
+    }
+
     async function toggleJobStatus(jobId) {
       const idStr = String(jobId);
       const job = jobsData.find(j => String(j.id) === idStr);
@@ -2206,6 +2587,11 @@
         await fetchJobs();
         if (activeMainTab === 'postings') renderMyPostings();
         showToast(`Gig marked as ${next}`);
+
+        const detailsModal = document.getElementById('detailsModal');
+        if (detailsModal && !detailsModal.classList.contains('hidden') && currentDetailsJobId) {
+          openDetailsModal(currentDetailsJobId);
+        }
       } catch (err) {
         showToast('Network error while updating status.', true);
       }
@@ -2231,7 +2617,7 @@
         const jobApplicants = receivedApplications.filter(a => String(a.job_id) === String(job.id));
 
         const card = document.createElement('div');
-        card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-2xs';
+        card.className = 'bg-white rounded-3xl border border-slate-200/90 unigig-card-pad space-y-4 shadow-2xs';
 
         const header = document.createElement('div');
         header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3';
@@ -2283,7 +2669,6 @@
         header.appendChild(info);
         header.appendChild(actions);
 
-        // Applicants list for this posting (grouped by job_id from /api/applications/received)
         const appsBox = document.createElement('div');
         appsBox.className = 'bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2.5';
 
@@ -2299,33 +2684,76 @@
           appsBox.appendChild(none);
         } else {
           jobApplicants.forEach(app => {
+            const decision = app.decision || 'Pending';
             const row = document.createElement('div');
-            row.className = 'bg-white p-3 rounded-xl border border-slate-200/80 text-xs space-y-1';
+            row.className = 'bg-white p-3.5 rounded-xl border border-slate-200/80 text-xs space-y-2';
 
             const rowTop = document.createElement('div');
             rowTop.className = 'flex flex-wrap items-center justify-between gap-2';
+
+            const identityWrap = document.createElement('div');
+            identityWrap.className = 'flex flex-wrap items-center gap-1.5';
+
             const nameEl = document.createElement('span');
             nameEl.className = 'font-bold text-slate-900';
             nameEl.textContent = app.name || 'Student Applicant';
+            identityWrap.appendChild(nameEl);
+
+            if (app.applicant_username) {
+              const handleEl = document.createElement('span');
+              handleEl.className = 'text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full';
+              handleEl.textContent = String(app.applicant_username).startsWith('@')
+                ? app.applicant_username
+                : `@${app.applicant_username}`;
+              identityWrap.appendChild(handleEl);
+            }
 
             const contactEl = document.createElement('span');
-            contactEl.className = 'font-medium text-indigo-600';
-            contactEl.textContent = `${app.phone || ''} · ${app.email || ''}`;
+            contactEl.className = 'font-medium text-slate-600';
+            contactEl.textContent = `${app.phone || '—'} · ${app.email || '—'}`;
 
-            rowTop.appendChild(nameEl);
+            rowTop.appendChild(identityWrap);
             rowTop.appendChild(contactEl);
 
             const msgEl = document.createElement('p');
-            msgEl.className = 'text-slate-600';
+            msgEl.className = 'text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100';
             msgEl.textContent = `"${app.message || ''}"`;
 
-            const timeEl = document.createElement('p');
+            const rowBottom = document.createElement('div');
+            rowBottom.className = 'flex flex-wrap items-center justify-between gap-2 pt-0.5';
+
+            const timeEl = document.createElement('span');
             timeEl.className = 'text-[11px] text-slate-400';
             timeEl.textContent = formatRelativeTime(app.created_at);
 
+            const decisionControls = document.createElement('div');
+            decisionControls.className = 'flex items-center gap-2';
+
+            if (decision === 'Pending') {
+              const acceptBtn = document.createElement('button');
+              acceptBtn.type = 'button';
+              acceptBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors';
+              acceptBtn.textContent = 'Accept';
+              acceptBtn.addEventListener('click', () => handleApplicationDecision(app.id, 'Accepted'));
+
+              const rejectBtn = document.createElement('button');
+              rejectBtn.type = 'button';
+              rejectBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors';
+              rejectBtn.textContent = 'Reject';
+              rejectBtn.addEventListener('click', () => handleApplicationDecision(app.id, 'Rejected'));
+
+              decisionControls.appendChild(acceptBtn);
+              decisionControls.appendChild(rejectBtn);
+            } else {
+              decisionControls.appendChild(buildDecisionBadgeElement(decision));
+            }
+
+            rowBottom.appendChild(timeEl);
+            rowBottom.appendChild(decisionControls);
+
             row.appendChild(rowTop);
             row.appendChild(msgEl);
-            row.appendChild(timeEl);
+            row.appendChild(rowBottom);
             appsBox.appendChild(row);
           });
         }
@@ -2338,349 +2766,193 @@
       lucide.createIcons();
     }
 
-    // 18. ACTIVITY & NOTIFICATIONS RENDERER (FROM /api/applications/received)
-    function markAllNotificationsRead(notifyUser = true) {
-      if (receivedApplications.length > 0) {
-        const maxId = receivedApplications.reduce((max, item) => Math.max(max, Number(item.id) || 0), getLastSeenActivityId());
-        setLastSeenActivityId(maxId);
-      }
-      updateWorkspaceBadges();
-      if (activeMainTab === 'activity') renderActivity();
-      if (notifyUser) showToast('All notifications marked as read.');
-    }
+    // NEW: render applicants inside the Details modal for owners
+    function renderDetailsApplicants(jobId) {
+      const container = document.getElementById('detailApplicantsList');
+      if (!container) return;
+      container.innerHTML = '';
 
-    function renderActivity() {
-      const list = document.getElementById('activityList');
-      const empty = document.getElementById('emptyActivityState');
-      list.innerHTML = '';
+      const jobApplicants = receivedApplications.filter(a => String(a.job_id) === String(jobId));
 
-      if (receivedApplications.length === 0) {
-        empty.classList.remove('hidden');
-        lucide.createIcons();
+      if (jobApplicants.length === 0) {
+        const none = document.createElement('p');
+        none.className = 'text-[11px] text-violet-600 italic';
+        none.textContent = 'No applicants yet.';
+        container.appendChild(none);
         return;
       }
 
-      empty.classList.add('hidden');
+      jobApplicants.forEach(app => {
+        const decision = app.decision || 'Pending';
+        const row = document.createElement('div');
+        row.className = 'bg-white rounded-xl border border-violet-200/80 p-2.5 text-xs space-y-1.5';
 
-      const sortedFeed = [...receivedApplications].sort((a, b) => {
-        const dA = parseUtcDate(a.created_at);
-        const dB = parseUtcDate(b.created_at);
-        const tA = dA ? dA.getTime() : Number(a.id) || 0;
-        const tB = dB ? dB.getTime() : Number(b.id) || 0;
-        return tB - tA;
-      });
+        const top = document.createElement('div');
+        top.className = 'flex flex-wrap items-center justify-between gap-1.5';
 
-      sortedFeed.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl border bg-white border-slate-200/80 transition-all flex items-start justify-between gap-3';
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'flex flex-wrap items-center gap-1.5';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-bold text-slate-900';
+        nameEl.textContent = app.name || 'Student';
+        nameWrap.appendChild(nameEl);
 
-        const left = document.createElement('div');
-        left.className = 'flex items-start gap-3';
+        if (app.applicant_username) {
+          const handleEl = document.createElement('span');
+          handleEl.className = 'text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-full';
+          handleEl.textContent = String(app.applicant_username).startsWith('@')
+            ? app.applicant_username
+            : `@${app.applicant_username}`;
+          nameWrap.appendChild(handleEl);
+        }
+        top.appendChild(nameWrap);
 
-        const iconWrap = document.createElement('div');
-        iconWrap.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5';
-        const icon = document.createElement('i');
-        icon.setAttribute('data-lucide', 'user-plus');
-        icon.className = 'w-4 h-4';
-        iconWrap.appendChild(icon);
+        const badge = buildDecisionBadgeElement(decision);
+        top.appendChild(badge);
 
-        const textWrap = document.createElement('div');
-        const h4 = document.createElement('h4');
-        h4.className = 'font-display font-bold text-sm text-slate-900';
-        const handle = String(item.name || 'student').startsWith('@') ? item.name : `@${item.name || 'student'}`;
-        h4.textContent = `${handle} applied to ${item.title || 'your gig'}`;
+        const contactEl = document.createElement('p');
+        contactEl.className = 'text-slate-500 text-[11px]';
+        contactEl.textContent = `${app.phone || '—'} · ${app.email || '—'}`;
 
-        const msgP = document.createElement('p');
-        msgP.className = 'text-xs text-slate-600 mt-0.5';
-        msgP.textContent = `"${item.message || ''}"`;
+        const msgEl = document.createElement('p');
+        msgEl.className = 'text-slate-700 bg-violet-50/60 rounded-lg px-2 py-1.5 border border-violet-100/60';
+        msgEl.textContent = `"${app.message || ''}"`;
 
-        const contactP = document.createElement('p');
-        contactP.className = 'text-xs font-medium text-indigo-600 mt-1';
-        contactP.textContent = `${item.phone || '—'} · ${item.email || '—'}`;
+        row.appendChild(top);
+        row.appendChild(contactEl);
+        row.appendChild(msgEl);
 
-        const time = document.createElement('span');
-        time.className = 'inline-block text-[11px] text-slate-400 mt-1';
-        time.textContent = formatRelativeTime(item.created_at);
+        if (decision === 'Pending') {
+          const btnRow = document.createElement('div');
+          btnRow.className = 'flex items-center gap-1.5 pt-1';
 
-        textWrap.appendChild(h4);
-        textWrap.appendChild(msgP);
-        textWrap.appendChild(contactP);
-        textWrap.appendChild(time);
+          const acceptBtn = document.createElement('button');
+          acceptBtn.type = 'button';
+          acceptBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700';
+          acceptBtn.textContent = 'Accept';
+          acceptBtn.addEventListener('click', () => handleApplicationDecision(app.id, 'Accepted'));
 
-        left.appendChild(iconWrap);
-        left.appendChild(textWrap);
+          const rejectBtn = document.createElement('button');
+          rejectBtn.type = 'button';
+          rejectBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200';
+          rejectBtn.textContent = 'Reject';
+          rejectBtn.addEventListener('click', () => handleApplicationDecision(app.id, 'Rejected'));
 
-        const viewBtn = document.createElement('button');
-        viewBtn.type = 'button';
-        viewBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shrink-0';
-        viewBtn.textContent = 'View Gig';
-        viewBtn.addEventListener('click', () => {
-          openDetailsModal(item.job_id);
-        });
+          btnRow.appendChild(acceptBtn);
+          btnRow.appendChild(rejectBtn);
+          row.appendChild(btnRow);
+        }
 
-        card.appendChild(left);
-        card.appendChild(viewBtn);
-        list.appendChild(card);
+        container.appendChild(row);
       });
 
       lucide.createIcons();
     }
 
-    // 19. GIG DETAILS (FETCHES GET /api/jobs/ID) & REPORT LISTING
-    async function openDetailsModal(gigId) {
-      const cachedJob = jobsData.find(g => String(g.id) === String(gigId));
+    // 18. DETAILS MODAL
+    function openDetailsModal(jobId) {
+      const job = jobsData.find(j => String(j.id) === String(jobId));
+      if (!job) return;
 
-      document.getElementById('detailTitle').textContent = cachedJob ? cachedJob.title : 'Loading...';
-      document.getElementById('detailMetaLine').textContent = cachedJob
-        ? `${formatRelativeTime(cachedJob.created_at)} by ${getPosterHandle(cachedJob)}`
-        : 'Loading...';
-      document.getElementById('detailPay').textContent = cachedJob ? cachedJob.pay : 'Loading...';
-      document.getElementById('detailSchedule').textContent = cachedJob
-        ? `${getJobWorkType(cachedJob)} · ${getJobStatus(cachedJob)}`
-        : '...';
-      document.getElementById('detailLocation').textContent = cachedJob ? cachedJob.location : '...';
-      document.getElementById('detailPoster').textContent = cachedJob ? cachedJob.contact : '...';
-      document.getElementById('detailDescription').textContent = cachedJob ? cachedJob.description : 'Loading job details...';
-      document.getElementById('reportFormBox').classList.add('hidden');
-
-      openModal('detailsModal');
-
-      try {
-        const { response, data: job } = await apiFetch(`/api/jobs/${encodeURIComponent(gigId)}`);
-        if (!response.ok) {
-          throw new Error(job.error || 'Failed to load job details');
-        }
-        populateDetailsModal(job);
-      } catch (err) {
-        if (cachedJob) {
-          populateDetailsModal(cachedJob);
-        } else {
-          document.getElementById('detailDescription').textContent = 'Unable to load job details from server.';
-        }
-      }
-    }
-
-    function populateDetailsModal(job) {
+      currentDetailsJobId = job.id;
       const match = calculateMatch(job);
-      const status = getJobStatus(job);
-      const isFilled = status === 'Filled';
-      const workType = getJobWorkType(job);
-      const posterHandle = getPosterHandle(job);
       const isOwned = isJobOwnedByCurrentUser(job);
-      const isSaved = savedJobIds.some(id => String(id) === String(job.id));
-      const isApplied = Boolean(job.applied);
+      const status = getJobStatus(job);
 
-      const badgesEl = document.getElementById('detailBadges');
-      badgesEl.innerHTML = '';
+      // Populate badges
+      const badgesBox = document.getElementById('detailBadges');
+      badgesBox.innerHTML = '';
 
-      const catBadge = document.createElement('span');
-      catBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700';
-      catBadge.textContent = job.category || 'Other';
-      badgesEl.appendChild(catBadge);
+      const mkBadge = (text, className) => {
+        const s = document.createElement('span');
+        s.className = `inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold ${className}`;
+        s.textContent = text;
+        return s;
+      };
 
-      const typeBadge = document.createElement('span');
-      typeBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700';
-      typeBadge.textContent = workType;
-      badgesEl.appendChild(typeBadge);
-
-      const stBadge = document.createElement('span');
-      stBadge.className = isFilled
-        ? 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700'
-        : 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700';
-      stBadge.textContent = status;
-      badgesEl.appendChild(stBadge);
+      badgesBox.appendChild(mkBadge(job.category || 'Other', 'bg-slate-100 text-slate-700'));
+      badgesBox.appendChild(mkBadge(getJobWorkType(job), 'bg-indigo-50 text-indigo-700'));
+      const statusClass = status === 'Filled'
+        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+        : 'bg-emerald-50 text-emerald-700';
+      badgesBox.appendChild(mkBadge(status, statusClass));
 
       document.getElementById('detailTitle').textContent = job.title || 'Untitled Gig';
-      document.getElementById('detailMetaLine').textContent = `${formatRelativeTime(job.created_at)} by ${posterHandle}`;
+      document.getElementById('detailMetaLine').textContent = `${formatRelativeTime(job.created_at)} by ${getPosterHandle(job)}`;
       document.getElementById('detailPay').textContent = job.pay || 'Negotiable';
-      document.getElementById('detailSchedule').textContent = `${workType} · ${status}`;
+      document.getElementById('detailSchedule').textContent = `${getJobWorkType(job)} · ${status}`;
       document.getElementById('detailLocation').textContent = job.location || 'Near Campus';
       document.getElementById('detailPoster').textContent = job.contact || '—';
       document.getElementById('detailDescription').textContent = job.description || 'No description provided.';
 
       const matchBox = document.getElementById('detailMatchBox');
-      matchBox.innerHTML = '';
-      const matchHeader = document.createElement('div');
-      matchHeader.className = 'flex items-center gap-2 font-bold text-indigo-800 mb-0.5';
-      const spark = document.createElement('i');
-      spark.setAttribute('data-lucide', 'sparkles');
-      spark.className = 'w-4 h-4 text-indigo-600';
-      const matchTitle = document.createElement('span');
-      matchTitle.textContent = `${match.score}% Match for You`;
-      matchHeader.appendChild(spark);
-      matchHeader.appendChild(matchTitle);
+      matchBox.textContent = `${match.score}% match · ${match.explanation}`;
 
-      const matchSub = document.createElement('p');
-      matchSub.className = 'text-indigo-700';
-      matchSub.textContent = match.explanation;
-
-      matchBox.appendChild(matchHeader);
-      matchBox.appendChild(matchSub);
-
-      // Owner controls & applicant viewer
       const ownerSection = document.getElementById('detailOwnerSection');
+      const toggleBtn = document.getElementById('detailToggleStatusBtn');
+      const deleteBtn = document.getElementById('detailDeleteBtn');
+      const applyAction = document.getElementById('detailApplyAction');
+
       if (isOwned) {
         ownerSection.classList.remove('hidden');
-        const toggleBtn = document.getElementById('detailToggleStatusBtn');
-        toggleBtn.textContent = isFilled ? 'Reopen Gig' : 'Mark as Filled';
-        toggleBtn.onclick = async () => {
-          await toggleJobStatus(job.id);
-          const refreshed = jobsData.find(j => String(j.id) === String(job.id));
-          if (refreshed) populateDetailsModal(refreshed);
+        deleteBtn.classList.remove('hidden');
+        toggleBtn.textContent = status === 'Open' ? 'Mark as Filled' : 'Reopen Gig';
+        toggleBtn.onclick = () => toggleJobStatus(job.id);
+        deleteBtn.onclick = () => {
+          document.getElementById('detailDeleteConfirmBox').classList.remove('hidden');
+          pendingDeleteJobId = job.id;
         };
 
-        const appsListEl = document.getElementById('detailApplicantsList');
-        appsListEl.innerHTML = '';
-        const jobApps = receivedApplications.filter(a => String(a.job_id) === String(job.id));
+        // Render applicants in the owner section
+        renderDetailsApplicants(job.id);
 
-        const heading = document.createElement('p');
-        heading.className = 'text-[11px] font-bold text-violet-900';
-        heading.textContent = `Incoming Applicants (${jobApps.length})`;
-        appsListEl.appendChild(heading);
-
-        if (jobApps.length === 0) {
-          const emptyMsg = document.createElement('p');
-          emptyMsg.className = 'text-xs text-violet-700/80';
-          emptyMsg.textContent = 'No student applications yet.';
-          appsListEl.appendChild(emptyMsg);
-        } else {
-          jobApps.forEach(a => {
-            const item = document.createElement('div');
-            item.className = 'p-2.5 rounded-xl bg-white border border-violet-200/70 text-xs space-y-0.5';
-            const top = document.createElement('p');
-            top.className = 'font-bold text-slate-900';
-            top.textContent = `${a.name} · ${a.phone} (${a.email})`;
-            const note = document.createElement('p');
-            note.className = 'text-slate-600';
-            note.textContent = `"${a.message}"`;
-            item.appendChild(top);
-            item.appendChild(note);
-            appsListEl.appendChild(item);
-          });
-        }
+        // Hide Apply button for owner
+        applyAction.innerHTML = '';
       } else {
         ownerSection.classList.add('hidden');
-      }
+        deleteBtn.classList.add('hidden');
+        document.getElementById('detailDeleteConfirmBox').classList.add('hidden');
 
-      const actionBox = document.getElementById('detailApplyAction');
-      actionBox.innerHTML = '';
-
-      if (isFilled) {
-        const filledSpan = document.createElement('span');
-        filledSpan.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
-        filledSpan.textContent = 'Position Filled';
-        actionBox.appendChild(filledSpan);
-      } else if (isApplied) {
-        const appliedSpan = document.createElement('span');
-        appliedSpan.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        const chk = document.createElement('i');
-        chk.setAttribute('data-lucide', 'check');
-        chk.className = 'w-4 h-4';
-        appliedSpan.appendChild(chk);
-        appliedSpan.appendChild(document.createTextNode(' Already Applied'));
-        actionBox.appendChild(appliedSpan);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700';
-        btn.textContent = 'Apply for this Gig';
-        btn.addEventListener('click', () => {
-          closeModal('detailsModal');
-          openApplyModal(job.id);
-        });
-        actionBox.appendChild(btn);
-      }
-
-      const detailBookmarkBtn = document.getElementById('detailBookmarkBtn');
-      if (detailBookmarkBtn) {
-        detailBookmarkBtn.querySelector('span').textContent = isSaved ? 'Saved' : 'Save';
-        detailBookmarkBtn.onclick = () => {
-          toggleSaveJob(job.id);
-          populateDetailsModal(job);
-        };
-      }
-
-      const detailDeleteBtn = document.getElementById('detailDeleteBtn');
-      const detailDeleteConfirmBox = document.getElementById('detailDeleteConfirmBox');
-      if (detailDeleteConfirmBox) detailDeleteConfirmBox.classList.add('hidden');
-      if (detailDeleteBtn) {
-        if (isOwned) {
-          detailDeleteBtn.classList.remove('hidden');
-          detailDeleteBtn.onclick = () => {
-            pendingDeleteJobId = job.id;
-            if (detailDeleteConfirmBox) {
-              detailDeleteConfirmBox.classList.remove('hidden');
-              const confirmBtn = document.getElementById('confirmDetailDeleteBtn');
-              if (confirmBtn) {
-                confirmBtn.onclick = () => executeDeleteJob(job.id);
-              }
-            }
-          };
+        applyAction.innerHTML = '';
+        if (status === 'Filled') {
+          const filledBtn = document.createElement('button');
+          filledBtn.disabled = true;
+          filledBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-default';
+          filledBtn.textContent = 'Position Filled';
+          applyAction.appendChild(filledBtn);
+        } else if (job.applied) {
+          const appliedBtn = document.createElement('button');
+          appliedBtn.disabled = true;
+          appliedBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default';
+          appliedBtn.textContent = 'Already Applied';
+          applyAction.appendChild(appliedBtn);
         } else {
-          detailDeleteBtn.classList.add('hidden');
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = 'px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors';
+          applyBtn.textContent = 'Apply Now';
+          applyBtn.addEventListener('click', () => {
+            closeModal('detailsModal');
+            openApplyModal(job.id);
+          });
+          applyAction.appendChild(applyBtn);
         }
       }
 
+      // Refresh received applications in case stale
+      if (isOwned) {
+        fetchApplicationsData(false).then(() => {
+          if (currentDetailsJobId === job.id) renderDetailsApplicants(job.id);
+        });
+      }
+
+      openModal('detailsModal');
       lucide.createIcons();
     }
 
     function cancelDetailDelete() {
+      document.getElementById('detailDeleteConfirmBox').classList.add('hidden');
       pendingDeleteJobId = null;
-      const box = document.getElementById('detailDeleteConfirmBox');
-      if (box) box.classList.add('hidden');
-    }
-
-    async function handleDeleteJob(jobId) {
-      // Open Details modal with inline confirmation prompt (avoids native confirm/alert popups)
-      const job = jobsData.find(j => String(j.id) === String(jobId));
-      if (job) {
-        populateDetailsModal(job);
-        openModal('detailsModal');
-        const box = document.getElementById('detailDeleteConfirmBox');
-        const confirmBtn = document.getElementById('confirmDetailDeleteBtn');
-        if (box && confirmBtn) {
-          box.classList.remove('hidden');
-          confirmBtn.onclick = () => executeDeleteJob(job.id);
-        }
-      } else {
-        await executeDeleteJob(jobId);
-      }
-    }
-
-    async function executeDeleteJob(jobId) {
-      try {
-        const { response, data: result } = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-
-        if (response.status === 401) {
-          closeModal('detailsModal');
-          return;
-        }
-
-        if (!response.ok) {
-          const errMsg = result.error || result.message || 'Unable to delete job.';
-          showToast(errMsg, true);
-          return;
-        }
-
-        jobsData = jobsData.filter(j => String(j.id) !== String(jobId));
-        savedJobIds = savedJobIds.filter(id => String(id) !== String(jobId));
-        saveState(STORAGE_KEYS.saved, savedJobIds);
-        updateWorkspaceBadges();
-
-        cancelDetailDelete();
-        closeModal('detailsModal');
-        renderGigs();
-        if (activeMainTab === 'postings') renderMyPostings();
-        if (activeMainTab === 'saved') renderSavedJobs();
-        showToast('Job deleted');
-      } catch (err) {
-        showToast('Network error while deleting job.', true);
-      }
     }
 
     function toggleReportForm() {
@@ -2688,47 +2960,110 @@
     }
 
     function submitReport() {
-      const reason = document.getElementById('reportReasonSelect').value;
+      showToast('Thank you — your report has been recorded.');
       document.getElementById('reportFormBox').classList.add('hidden');
-      closeModal('detailsModal');
-      showToast(`Listing flagged (${reason}). Campus safety team notified.`);
     }
 
-    // 13. MODAL & TOAST HELPERS (SAFE textContent)
+    async function handleDeleteJob(jobId) {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+      if (!confirm('Are you sure you want to delete this gig permanently?')) return;
+
+      try {
+        const { response, data } = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}`, { method: 'DELETE' });
+        if (!response.ok) {
+          showToast(data.error || 'Could not delete gig.', true);
+          return;
+        }
+        closeModal('detailsModal');
+        await Promise.all([fetchJobs(), fetchApplicationsData(false), fetchNotifications(false)]);
+        showToast('Gig deleted.');
+      } catch (err) {
+        showToast('Network error while deleting gig.', true);
+      }
+    }
+
+    // 19. ACTIVITY VIEW
+    function renderActivity() {
+      const listEl = document.getElementById('activityList');
+      const emptyEl = document.getElementById('emptyActivityState');
+      listEl.innerHTML = '';
+
+      if (notificationsList.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      const sorted = [...notificationsList].sort((a, b) => {
+        const dA = parseUtcDate(a.created_at);
+        const dB = parseUtcDate(b.created_at);
+        const tA = dA ? dA.getTime() : Number(a.id) || 0;
+        const tB = dB ? dB.getTime() : Number(b.id) || 0;
+        return tB - tA;
+      });
+
+      sorted.forEach(notif => {
+        const style = getNotificationStyle(notif.type);
+        const row = document.createElement('div');
+        row.className = `bg-white rounded-2xl border ${!notif.is_read ? 'border-indigo-200/80 bg-indigo-50/30' : 'border-slate-200/90'} p-4 flex items-start gap-3 shadow-2xs`;
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = `w-9 h-9 rounded-xl ${style.wrapClass} flex items-center justify-center shrink-0`;
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', style.icon);
+        icon.className = 'w-4 h-4';
+        iconWrap.appendChild(icon);
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1';
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'text-sm font-medium text-slate-800 leading-snug';
+        msgEl.textContent = notif.message || '';
+
+        const timeEl = document.createElement('p');
+        timeEl.className = 'text-[11px] text-slate-400 mt-1';
+        timeEl.textContent = formatRelativeTime(notif.created_at);
+
+        body.appendChild(msgEl);
+        body.appendChild(timeEl);
+
+        row.appendChild(iconWrap);
+        row.appendChild(body);
+        listEl.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 20. UTILITIES: MODALS, TOASTS
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      document.body.style.overflow = '';
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
     function showToast(message, isError = false) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-2 ${
-        isError ? 'bg-rose-900' : 'bg-slate-900'
-      } text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg animate-pop-in`;
-
-      const icon = document.createElement('i');
-      icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
-      icon.className = `w-4 h-4 ${isError ? 'text-rose-300' : 'text-emerald-400'} shrink-0`;
-
-      const textSpan = document.createElement('span');
-      textSpan.textContent = message;
-
-      toast.appendChild(icon);
-      toast.appendChild(textSpan);
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold animate-pop-in ${
+        isError ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'
+      }`;
+      toast.textContent = message;
       container.appendChild(toast);
-      lucide.createIcons();
-
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 350);
+      }, 3000);
     }
   </script>
 </body>
