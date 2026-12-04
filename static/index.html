@@ -67,8 +67,8 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
       
       <!-- Left: Brand Identity (Lowercase) & University Selector -->
-      <div class="flex items-center gap-2.5 sm:gap-4">
-        <a href="#" onclick="switchMainTab('feed'); return false;" class="flex items-center gap-2 group">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#" onclick="switchMainTab('feed'); return false;" class="flex items-center gap-2 group shrink-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-display font-extrabold text-lg shadow-xs group-hover:scale-105 transition-transform">
             u
           </div>
@@ -77,44 +77,96 @@
           </span>
         </a>
 
-        <!-- University Selector Dropdown -->
-        <div class="relative flex items-center">
-          <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 absolute left-3 pointer-events-none"></i>
-          <select id="navUniversitySelect" onchange="handleNavUniversityChange(this.value)"
-            aria-label="Select University"
-            class="pl-8 pr-8 py-1.5 bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs sm:text-sm font-medium rounded-full border border-transparent focus:border-indigo-500 focus:bg-white focus:outline-none transition-colors cursor-pointer appearance-none max-w-[155px] sm:max-w-[225px] truncate">
-            <option value="Universiti Malaya (UM)" selected>Universiti Malaya (UM)</option>
-            <option value="UTM Skudai">UTM Skudai</option>
-            <option value="UKM Bangi">UKM Bangi</option>
-            <option value="Sunway University">Sunway University</option>
-            <option value="Taylor's University">Taylor's University</option>
-          </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 pointer-events-none"></i>
+        <!-- University Selector Dropdown + GPS Auto-Detect -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex items-center">
+            <i data-lucide="map-pin" class="w-4 h-4 text-indigo-600 absolute left-3 pointer-events-none"></i>
+            <select id="navUniversitySelect" onchange="handleNavUniversityChange(this.value)"
+              aria-label="Select University"
+              class="pl-8 pr-7 py-1.5 bg-slate-100 hover:bg-slate-200/70 text-slate-800 text-xs sm:text-sm font-medium rounded-full border border-transparent focus:border-indigo-500 focus:bg-white focus:outline-none transition-colors cursor-pointer appearance-none max-w-[135px] sm:max-w-[205px] truncate">
+              <option value="Universiti Malaya (UM)" selected>Universiti Malaya (UM)</option>
+              <option value="UTM Skudai (JB)">UTM Skudai (JB)</option>
+              <option value="UKM Bangi">UKM Bangi</option>
+              <option value="Sunway University">Sunway University</option>
+              <option value="Taylor's University">Taylor's University</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 pointer-events-none"></i>
+          </div>
+
+          <button type="button" id="detectLocationBtn" onclick="detectNearbyCampus()" title="Detect nearest campus via GPS"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 transition-colors shrink-0">
+            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+            <span class="hidden xl:inline">Near Me</span>
+          </button>
         </div>
       </div>
 
-      <!-- Right: Preferences, My Applications Tab/Counter, + Post a Gig -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <!-- My Preferences Button -->
-        <button onclick="openPreferencesDrawer()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
-          <span class="hidden md:inline">My Preferences</span>
+      <!-- Right: Workspace Tabs, Account & + Post a Gig -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Activity / Notifications Tab -->
+        <button id="activityNavBtn" onclick="switchMainTab('activity')" title="Activity & Notifications"
+          class="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+          <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
+          <span class="hidden lg:inline">Activity</span>
+          <span id="notifCounterBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+
+        <!-- Saved Jobs Tab -->
+        <button id="savedNavBtn" onclick="switchMainTab('saved')" title="Saved Jobs"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+          <i data-lucide="bookmark" class="w-4 h-4 text-indigo-600"></i>
+          <span class="hidden xl:inline">Saved</span>
+          <span id="savedCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
+        </button>
+
+        <!-- My Postings Tab -->
+        <button id="myPostingsNavBtn" onclick="switchMainTab('postings')" title="My Postings & Applicants"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+          <i data-lucide="briefcase" class="w-4 h-4 text-violet-600"></i>
+          <span class="hidden lg:inline">My Postings</span>
+          <span id="postingsCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-violet-100 text-violet-700">0</span>
         </button>
 
         <!-- My Applications Tab / Counter Badge -->
-        <button id="myAppsNavBtn" onclick="toggleApplicationsView()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
-          <i data-lucide="bookmark-check" class="w-4 h-4 text-emerald-600"></i>
-          <span class="hidden sm:inline">My Applications</span>
-          <span id="appCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-700">0</span>
+        <button id="myAppsNavBtn" onclick="switchMainTab('applications')" title="My Applications"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">
+          <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i>
+          <span class="hidden lg:inline">Applications</span>
+          <span id="appCounterBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700">0</span>
         </button>
+
+        <!-- Account Login / Profile Button -->
+        <div id="authNavbarControls" class="flex items-center gap-1.5">
+          <!-- Logged out state -->
+          <div id="navLoggedOutGroup" class="flex items-center gap-1.5">
+            <button type="button" onclick="openAuthModal('login')"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors">
+              <span>Log in</span>
+            </button>
+            <button type="button" onclick="openAuthModal('register')"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition-colors">
+              <span>Sign up</span>
+            </button>
+          </div>
+
+          <!-- Logged in state -->
+          <div id="navLoggedInGroup" class="hidden items-center gap-1.5">
+            <span id="navUsernameBadge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 max-w-[130px] truncate">
+              @student
+            </span>
+            <button type="button" onclick="handleLogout()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition-colors">
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
 
         <!-- + Post a Gig Primary Button -->
         <button onclick="openPostGigModal()"
-          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm shadow-indigo-200">
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-sm shadow-indigo-200 shrink-0">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Post a Gig</span>
+          <span class="hidden sm:inline">Post a Gig</span>
+          <span class="sm:hidden">Post</span>
         </button>
       </div>
     </div>
@@ -138,6 +190,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <button onclick="detectNearbyCampus()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2.5 rounded-2xl transition-colors">
+            <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Auto-Locate</span>
+          </button>
           <button onclick="openPreferencesDrawer()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-2.5 rounded-2xl transition-colors">
             Tune My Match %
           </button>
@@ -157,32 +213,50 @@
       </div>
 
       <!-- Secondary Filters, Search & Sorting -->
-      <div class="mt-2 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80">
-        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+      <div class="mt-2 mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
           <!-- Search Input (queries GET /api/jobs?search=TEXT) -->
-          <div class="relative flex-1 min-w-[200px] sm:max-w-xs">
+          <div class="relative flex-1 min-w-[190px] sm:max-w-xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Search gigs, locations, keywords..."
+            <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Search gigs, campus, @poster..."
               class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none transition-colors">
           </div>
 
-          <!-- Minimum Pay Filter -->
+          <!-- Work Type Filter -->
+          <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <label for="workTypeFilterSelect" class="text-xs font-medium text-slate-500">Type:</label>
+            <select id="workTypeFilterSelect" onchange="renderGigs()" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer">
+              <option value="All">All Types</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Freelance">Freelance</option>
+            </select>
+          </div>
+
+          <!-- Pay Range Filter -->
           <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
             <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i>
             <label for="payFilterSelect" class="text-xs font-medium text-slate-500">Pay:</label>
             <select id="payFilterSelect" onchange="renderGigs()" class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer">
-              <option value="0">Any Rate (RM)</option>
-              <option value="12">RM12+ /hr or flat</option>
-              <option value="15">RM15+ /hr or flat</option>
-              <option value="25">RM25+ (Quick Gigs)</option>
-              <option value="50">RM50+ (High Value)</option>
+              <option value="0-99999">Any Rate (RM)</option>
+              <option value="0-15">Up to RM15</option>
+              <option value="15-30">RM15 – RM30</option>
+              <option value="30-60">RM30 – RM60</option>
+              <option value="60-99999">RM60+ (High Value)</option>
             </select>
           </div>
 
-          <!-- Toggle: All Campuses vs Selected Campus -->
-          <label class="inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
+          <!-- Toggle: My Campus Only -->
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
             <input type="checkbox" id="campusOnlyToggle" onchange="renderGigs()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
-            <span class="text-xs font-medium text-slate-700">My campus only</span>
+            <span class="text-xs font-medium text-slate-700">My campus</span>
+          </label>
+
+          <!-- Toggle: Show Filled Gigs (hidden by default) -->
+          <label class="inline-flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
+            <input type="checkbox" id="showFilledToggle" onchange="renderGigs()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+            <span class="text-xs font-medium text-slate-700">Show filled</span>
           </label>
         </div>
 
@@ -190,9 +264,9 @@
         <div class="flex items-center justify-between sm:justify-end gap-3">
           <span id="resultsCountText" class="text-xs font-medium text-slate-500">Loading...</span>
           <select id="sortSelect" onchange="renderGigs()" class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
-            <option value="newest">Sort: Newly Posted</option>
-            <option value="match">Sort: Best Match %</option>
+            <option value="newest">Sort: Newest</option>
             <option value="payHigh">Sort: Highest Pay</option>
+            <option value="match">Sort: Best Match %</option>
           </select>
         </div>
       </div>
@@ -229,7 +303,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-display font-bold text-xl text-slate-900">My Applications</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Track the shifts and peer micro-gigs you've expressed interest in.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Track the shifts and peer micro-gigs you've applied for.</p>
         </div>
         <button onclick="switchMainTab('feed')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -247,9 +321,104 @@
           <i data-lucide="send" class="w-6 h-6"></i>
         </div>
         <h3 class="font-display font-bold text-base text-slate-900">No applications yet</h3>
-        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Browse gigs near your campus and send a quick 2-sentence pitch—no formal resume needed!</p>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Browse gigs near your campus and send a quick message—no formal resume needed!</p>
         <button onclick="switchMainTab('feed')" class="mt-4 px-5 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-full hover:bg-indigo-700 transition-colors">
           Explore Campus Gigs
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 3: MY POSTINGS & INCOMING APPLICANTS VIEW -->
+    <div id="postingsView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-xl text-slate-900">My Postings & Applicants</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Manage gigs you've published, toggle Open/Filled status, or review student applicants.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openPostGigModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>New Gig</span>
+          </button>
+          <button onclick="switchMainTab('feed')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Feed</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="myPostingsList" class="space-y-4">
+        <!-- Poster listings & incoming applicant cards injected dynamically -->
+      </div>
+
+      <div id="emptyPostingsState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="briefcase" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-base text-slate-900">You haven't posted any gigs yet</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Need a peer tutor, event helper, or cafe runner? Publish your gig and view applicants right here.</p>
+        <button onclick="openPostGigModal()" class="mt-4 px-5 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-full hover:bg-indigo-700 transition-colors">
+          + Post Your First Gig
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 4: ACTIVITY & NOTIFICATIONS VIEW -->
+    <div id="activityView" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-slate-900">Activity & Notifications</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Live updates when students apply to your postings or when your gig status changes.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="markAllNotificationsRead()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors">
+            Mark all read
+          </button>
+          <button onclick="switchMainTab('feed')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Feed</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="activityList" class="space-y-3">
+        <!-- Activity items injected dynamically -->
+      </div>
+
+      <div id="emptyActivityState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="bell" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-base text-slate-900">No notifications yet</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">When someone applies to your posted gig or a job is marked Filled, you'll see an instant alert here.</p>
+      </div>
+    </div>
+
+    <!-- VIEW 5: SAVED / BOOKMARKED JOBS VIEW -->
+    <div id="savedView" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-slate-900">Saved Jobs</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Bookmarked shifts and micro-gigs saved for later.</p>
+        </div>
+        <button onclick="switchMainTab('feed')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Back to Feed</span>
+        </button>
+      </div>
+
+      <div id="savedJobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Saved job cards injected dynamically -->
+      </div>
+
+      <div id="emptySavedState" class="text-center py-16 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="bookmark" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-base text-slate-900">No saved gigs yet</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Tap the bookmark icon on any gig card to save it here for quick access later.</p>
+        <button onclick="switchMainTab('feed')" class="mt-4 px-5 py-2.5 bg-indigo-600 text-white text-xs font-semibold rounded-full hover:bg-indigo-700 transition-colors">
+          Browse Gigs
         </button>
       </div>
     </div>
@@ -294,7 +463,7 @@
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Home University</label>
           <select id="prefUniversity" class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-indigo-500 focus:outline-none">
             <option value="Universiti Malaya (UM)">Universiti Malaya (UM)</option>
-            <option value="UTM Skudai">UTM Skudai</option>
+            <option value="UTM Skudai (JB)">UTM Skudai (JB)</option>
             <option value="UKM Bangi">UKM Bangi</option>
             <option value="Sunway University">Sunway University</option>
             <option value="Taylor's University">Taylor's University</option>
@@ -368,7 +537,7 @@
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
         <div>
           <h2 class="font-display font-bold text-lg text-slate-900">Post a Campus Gig</h2>
-          <p class="text-xs text-slate-500">Need a study buddy, cafe helper, or library assistant? Publish live.</p>
+          <p id="postGigAccountSubtitle" class="text-xs text-slate-500">Posting as @student · Visible immediately on the campus feed.</p>
         </div>
         <button onclick="closeModal('postGigModal')" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -382,7 +551,7 @@
             class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
             <select id="newGigCategory" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
@@ -395,8 +564,17 @@
           </div>
 
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Work Type *</label>
+            <select id="newGigWorkType" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+              <option value="Part-time">Part-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Freelance">Freelance</option>
+            </select>
+          </div>
+
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Pay Rate *</label>
-            <input type="text" id="newGigPay" required placeholder="e.g., RM15/hr or RM60 flat"
+            <input type="text" id="newGigPay" required placeholder="e.g., RM15/hr"
               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
           </div>
         </div>
@@ -404,22 +582,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Location / Campus *</label>
-            <input type="text" id="newGigLocation" required placeholder="e.g., Universiti Malaya (UM) · KK12"
+            <input type="text" id="newGigLocation" required placeholder="e.g., UTM Skudai (JB) · Arked Meranti"
               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Info *</label>
-            <input type="text" id="newGigContact" required placeholder="e.g., WhatsApp 012-3456789 or @handle"
+            <input type="text" id="newGigContact" required placeholder="e.g., 0123456789 or @ali"
               class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
           </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Delete Code *</label>
-          <input type="password" id="newGigDeleteCode" required minlength="4" placeholder="Enter at least 4 characters"
-            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
-          <p class="text-[11px] text-slate-500 mt-1">You need this code to delete your post later</p>
         </div>
 
         <div>
@@ -443,12 +614,12 @@
     </div>
   </div>
 
-  <!-- 3. QUICK APPLY MODAL -->
+  <!-- 3. QUICK APPLY MODAL (APPLICANT DETAILS + SHORT MESSAGE) -->
   <div id="applyModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 animate-pop-in">
-      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Quick 15-Second Apply</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Quick Student Apply</span>
           <h2 id="applyModalGigTitle" class="font-display font-bold text-base text-slate-900 mt-0.5 line-clamp-1">Gig Title</h2>
         </div>
         <button onclick="closeModal('applyModal')" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
@@ -456,27 +627,41 @@
         </button>
       </div>
 
-      <form id="applyForm" onsubmit="submitApplication(event)" class="p-5 sm:p-6 space-y-4">
+      <form id="applyForm" onsubmit="submitApplication(event)" class="p-5 sm:p-6 space-y-3.5">
         <input type="hidden" id="applyGigId">
 
         <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-900 flex items-start gap-2.5">
-          <i data-lucide="zap" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
-          <span>No CV upload required! Just tell the poster why you're a great fit and when you're free.</span>
+          <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span>Your contact info and message will notify the poster immediately so they can reach out.</span>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Your Availability *</label>
-          <input type="text" id="applyAvailability" required placeholder="e.g., Free after 4pm weekdays & all day Saturday"
-            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" id="applyFullName" required placeholder="e.g., Aina Sofea"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student Email *</label>
+            <input type="email" id="applyEmail" required placeholder="aina@student.edu.my"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input type="tel" id="applyPhone" required placeholder="0123456789"
+              class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+          </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Pitch / Note *</label>
-          <textarea id="applyPitch" rows="3" required placeholder="e.g., Hi! I'm a Year 2 UM student living at KK10 with my own motorbike and past runner experience..."
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Message & Availability *</label>
+          <textarea id="applyPitch" rows="3" required placeholder="Hi! I'm free after 3pm on weekdays and live near campus..."
             class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2.5">
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
           <button type="button" onclick="closeModal('applyModal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
             Cancel
           </button>
@@ -488,13 +673,14 @@
     </div>
   </div>
 
-  <!-- 4. GIG DETAILS & REPORT MODAL -->
+  <!-- 4. GIG DETAILS, APPLICANTS & REPORT MODAL -->
   <div id="detailsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
       <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3">
         <div>
           <div id="detailBadges" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
           <h2 id="detailTitle" class="font-display font-bold text-lg text-slate-900 leading-snug">Gig Title</h2>
+          <p id="detailMetaLine" class="text-xs text-slate-500 mt-1">Posted recently by @student</p>
         </div>
         <button onclick="closeModal('detailsModal')" class="p-2 rounded-full hover:bg-slate-100 text-slate-500 shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -509,8 +695,8 @@
             <span id="detailPay" class="font-bold text-sm text-slate-900">RM18/hr</span>
           </div>
           <div>
-            <span class="text-slate-400 block">Posted</span>
-            <span id="detailSchedule" class="font-semibold text-slate-800">Recently</span>
+            <span class="text-slate-400 block">Work Type & Status</span>
+            <span id="detailSchedule" class="font-semibold text-slate-800">Part-Time · Open</span>
           </div>
           <div>
             <span class="text-slate-400 block">Location / Campus</span>
@@ -522,24 +708,58 @@
           </div>
         </div>
 
+        <!-- Description -->
+        <div class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line" id="detailDescription">
+          Loading description...
+        </div>
+
         <!-- Match Explanation Callout -->
         <div id="detailMatchBox" class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
         </div>
 
-        // Report Listing Safety Strip
+        <!-- Poster Controls & Applicants Section (visible to job owner) -->
+        <div id="detailOwnerSection" class="hidden p-4 rounded-2xl bg-violet-50/60 border border-violet-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="font-display font-bold text-xs uppercase tracking-wider text-violet-800">Poster Controls</h4>
+              <p class="text-[11px] text-violet-700">Mark this gig Filled once you've found a student.</p>
+            </div>
+            <button id="detailToggleStatusBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 transition-colors">
+              Mark as Filled
+            </button>
+          </div>
+          <div id="detailApplicantsList" class="space-y-2 pt-2 border-t border-violet-200/60">
+            <!-- Applicants list injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Report Listing Safety Strip -->
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <button id="reportListingBtn" onclick="toggleReportForm()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors">
               <i data-lucide="flag" class="w-3.5 h-3.5"></i>
-              <span>Report Listing</span>
+              <span>Report</span>
             </button>
-            <button id="detailDeleteBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors">
+            <button id="detailBookmarkBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-indigo-600 transition-colors">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>Save</span>
+            </button>
+            <button id="detailDeleteBtn" type="button" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-rose-500 hover:text-rose-700 transition-colors">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               <span>Delete</span>
             </button>
           </div>
 
           <div id="detailApplyAction"></div>
+        </div>
+
+        <!-- Inline Confirm Delete Prompt -->
+        <div id="detailDeleteConfirmBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-semibold text-rose-800">Are you sure you want to delete this job permanently?</p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="cancelDetailDelete()" class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white rounded-lg">Cancel</button>
+            <button type="button" id="confirmDetailDeleteBtn" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Yes, Delete</button>
+          </div>
         </div>
 
         <!-- Inline Report Reason Form -->
@@ -560,16 +780,79 @@
     </div>
   </div>
 
+  <!-- 5. STUDENT ACCOUNT (LOGIN / REGISTER) MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 animate-pop-in">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="authModalHeading" class="font-display font-bold text-lg text-slate-900">Student Account</h2>
+          <p class="text-xs text-slate-500">Log in or sign up to post gigs and manage your listings.</p>
+        </div>
+        <button onclick="closeModal('authModal')" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Login / Sign Up Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
+          <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all">
+            Log in
+          </button>
+          <button type="button" id="authModeRegisterBtn" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all">
+            Sign up
+          </button>
+        </div>
+
+        <div id="authNameWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Username *</label>
+          <input type="text" id="authNameInput" placeholder="e.g., ali_um"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+          <input type="email" id="authEmailInput" required placeholder="ali@graduate.utm.my"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+          <input type="password" id="authPasswordInput" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none">
+          <p id="authPasswordHint" class="hidden text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
+        </div>
+
+        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeModal('authModal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            Cancel
+          </button>
+          <button type="submit" id="authSubmitBtn" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+            Log in
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
-  <!-- ===================================================================== -->
   <!-- JAVASCRIPT APPLICATION LOGIC (FLASK REST API INTEGRATED)              -->
   <!-- ===================================================================== -->
   <script>
-    // 1. CONSTANTS & AVAILABLE SKILLS
+    // 1. CONSTANTS, CAMPUS COORDINATES & AVAILABLE SKILLS
+    const CAMPUS_LOCATIONS = [
+      { name: 'Universiti Malaya (UM)', lat: 3.1209, lng: 101.6538 },
+      { name: 'UTM Skudai (JB)', lat: 1.5584, lng: 103.6378 },
+      { name: 'UKM Bangi', lat: 2.9289, lng: 101.7782 },
+      { name: 'Sunway University', lat: 3.0671, lng: 101.6035 },
+      { name: "Taylor's University", lat: 3.0648, lng: 101.6168 }
+    ];
+
     const ALL_SKILLS = [
       'Slide Design',
       'Subject Tutoring',
@@ -596,10 +879,12 @@
       'Other': 'Food Delivery'
     };
 
-    // 2. LIVE APPLICATION STATE (NO LOCALSTORAGE OR HARDCODED SAMPLE JOBS)
+    // 2. LIVE APPLICATION STATE
     let jobsData = [];
     let isLoadingJobs = false;
     let searchDebounceTimer = null;
+    let activeMainTab = 'feed';
+    let authMode = 'login';
 
     let userPreferences = {
       university: 'Universiti Malaya (UM)',
@@ -609,18 +894,133 @@
     };
 
     let selectedCategory = 'All';
-    let applications = []; // In-memory session applications
+
+    // Account & Workspace State
+    const STORAGE_KEYS = {
+      apps: 'unigig_applications_v1',
+      saved: 'unigig_saved_jobs_v1',
+      notifs: 'unigig_notifications_v1',
+      statuses: 'unigig_job_statuses_v1'
+    };
+
+    function loadState(key, fallback) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveState(key, val) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage quota restrictions
+      }
+    }
+
+    let currentUser = null; // { id, username, email } or null
+    let applications = loadState(STORAGE_KEYS.apps, []);
+    let savedJobIds = loadState(STORAGE_KEYS.saved, []);
+    let notifications = loadState(STORAGE_KEYS.notifs, []);
+    let jobStatusMap = loadState(STORAGE_KEYS.statuses, {}); // { [jobId]: 'Open' | 'Filled' }
+    let pendingDeleteJobId = null;
 
     // 3. INITIALIZATION
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       renderCategoryBar();
       renderPreferenceSkills();
       updatePreferenceBanner();
-      fetchJobs();
+      updateAccountUI();
+      updateWorkspaceBadges();
+      await fetchCurrentUser();
+      await fetchJobs();
       lucide.createIcons();
     });
 
-    // 4. API INTEGRATION: LOAD JOBS FROM FLASK BACKEND
+    // Helper: Parse JSON response & handle 401 globally
+    async function apiFetch(url, options = {}) {
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        currentUser = null;
+        updateAccountUI();
+        openAuthModal('login');
+      }
+      return { response, data };
+    }
+
+    // 1. ON PAGE LOAD: GET /api/me
+    async function fetchCurrentUser() {
+      try {
+        const { response, data } = await apiFetch('/api/me');
+        if (response.ok && data && data.user) {
+          currentUser = data.user;
+        } else {
+          currentUser = null;
+        }
+      } catch (err) {
+        currentUser = null;
+      }
+      updateAccountUI();
+      updateWorkspaceBadges();
+    }
+
+    // 4. GPS CAMPUS AUTO-DETECTION (PHONE / BROWSER GEOLOCATION)
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function detectNearbyCampus() {
+      if (!navigator.geolocation) {
+        showToast('Location detection is not supported on this browser.', true);
+        return;
+      }
+
+      const btn = document.getElementById('detectLocationBtn');
+      if (btn) btn.classList.add('animate-pulse');
+      showToast('Detecting your nearest campus...');
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          if (btn) btn.classList.remove('animate-pulse');
+          const { latitude, longitude } = pos.coords;
+
+          let nearest = CAMPUS_LOCATIONS[0];
+          let minDist = Infinity;
+
+          CAMPUS_LOCATIONS.forEach(campus => {
+            const dist = haversineKm(latitude, longitude, campus.lat, campus.lng);
+            if (dist < minDist) {
+              minDist = dist;
+              nearest = campus;
+            }
+          });
+
+          userPreferences.university = nearest.name;
+          document.getElementById('navUniversitySelect').value = nearest.name;
+          document.getElementById('prefUniversity').value = nearest.name;
+          document.getElementById('sortSelect').value = 'match';
+          updatePreferenceBanner();
+          renderGigs();
+          showToast(`Located near ${nearest.name} (~${Math.round(minDist)} km). Feed arranged!`);
+        },
+        () => {
+          if (btn) btn.classList.remove('animate-pulse');
+          showToast('Location permission denied. Select your campus from the menu.', true);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // 5. API INTEGRATION: LOAD JOBS FROM FLASK BACKEND
     async function fetchJobs() {
       const searchText = document.getElementById('searchInput').value.trim();
       const categoryParam = selectedCategory || 'All';
@@ -634,19 +1034,21 @@
           category: categoryParam
         });
 
-        const response = await fetch(`/api/jobs?${params.toString()}`);
+        const { response, data } = await apiFetch(`/api/jobs?${params.toString()}`);
         if (!response.ok) {
-          throw new Error(`Server returned ${response.status}`);
+          throw new Error(data.error || `Server returned ${response.status}`);
         }
 
-        const data = await response.json();
         jobsData = Array.isArray(data) ? data : [];
       } catch (err) {
         jobsData = [];
         showToast('Could not load jobs from server.', true);
       } finally {
         isLoadingJobs = false;
+        updateWorkspaceBadges();
         renderGigs();
+        if (activeMainTab === 'saved') renderSavedJobs();
+        if (activeMainTab === 'postings') renderMyPostings();
       }
     }
 
@@ -657,7 +1059,7 @@
       }, 250);
     }
 
-    // 5. HELPER: PARSE NUMERIC PAY FOR FILTERING & MATCHING
+    // 6. HELPERS: PARSE NUMERIC PAY, RELATIVE POSTED DATE, METADATA & OWNERSHIP
     function parseNumericPay(payStr) {
       if (typeof payStr === 'number') return payStr;
       if (!payStr) return 0;
@@ -665,18 +1067,57 @@
       return match ? parseFloat(match[1]) : 0;
     }
 
-    function formatCreatedAt(createdAt) {
-      if (!createdAt) return 'Recently posted';
-      const parsed = new Date(createdAt);
-      if (isNaN(parsed.getTime())) return String(createdAt);
-      return parsed.toLocaleDateString('en-MY', {
+    // Parse UTC timestamp "YYYY-MM-DD HH:MM:SS" explicitly as UTC
+    function parseUtcDate(createdAt) {
+      if (!createdAt) return null;
+      const str = String(createdAt).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(str)) {
+        return new Date(str.replace(' ', 'T') + 'Z');
+      }
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatRelativeTime(createdAt) {
+      if (!createdAt) return 'Posted recently';
+      const parsed = parseUtcDate(createdAt);
+      if (!parsed) return `Posted ${createdAt}`;
+
+      const diffSec = Math.max(1, Math.floor((Date.now() - parsed.getTime()) / 1000));
+      if (diffSec < 60) return 'Posted just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `Posted ${diffMin} ${diffMin === 1 ? 'min' : 'mins'} ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `Posted ${diffHr} ${diffHr === 1 ? 'hour' : 'hours'} ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `Posted ${diffDay} ${diffDay === 1 ? 'day' : 'days'} ago`;
+
+      return 'Posted ' + parsed.toLocaleDateString('en-MY', {
         day: 'numeric',
         month: 'short',
         year: 'numeric'
       });
     }
 
-    // 6. SMART MATCHING ENGINE
+    function getPosterHandle(job) {
+      const raw = job.poster || job.poster_name || 'student';
+      return String(raw).startsWith('@') ? String(raw) : `@${raw}`;
+    }
+
+    function getJobStatus(job) {
+      if (jobStatusMap[String(job.id)]) return jobStatusMap[String(job.id)];
+      return job.status || 'Open';
+    }
+
+    function getJobWorkType(job) {
+      return job.work_type || 'Part-time';
+    }
+
+    function isJobOwnedByCurrentUser(job) {
+      return Boolean(job.is_owner);
+    }
+
+    // 7. SMART MATCHING ENGINE
     function calculateMatch(job) {
       let score = 48;
       const reasons = [];
@@ -686,19 +1127,19 @@
       const mappedSkill = CATEGORY_SKILL_MAP[job.category] || '';
 
       if (jobLoc.includes(uniShort) || jobLoc.includes('remote') || jobLoc.includes('online')) {
-        score += 25;
+        score += 28;
         reasons.push(jobLoc.includes('remote') || jobLoc.includes('online')
           ? 'Remote / flexible location'
           : `Near ${userPreferences.university.split(' (')[0]}`);
       }
 
       if (mappedSkill && userPreferences.skills.includes(mappedSkill)) {
-        score += 18;
+        score += 16;
         reasons.push(`Fits your ${mappedSkill} interest`);
       }
 
       if (numericPay >= userPreferences.minPay) {
-        score += 8;
+        score += 7;
         if (reasons.length < 2) {
           reasons.push(`Meets RM${userPreferences.minPay}+ target`);
         }
@@ -712,7 +1153,7 @@
       return { score, explanation };
     }
 
-    // 7. RENDER CATEGORY FILTER PILLS (ALWAYS SENDS "All" WHEN UNSELECTED)
+    // 8. RENDER CATEGORY FILTER PILLS (ALWAYS SENDS "All" WHEN UNSELECTED)
     function renderCategoryBar() {
       const bar = document.getElementById('categoryFilterBar');
       bar.innerHTML = '';
@@ -749,7 +1190,222 @@
       fetchJobs();
     }
 
-    // 8. RENDER MAIN GIG FEED (SAFE DOM CREATION WITH textContent)
+    // 9. BUILD REUSABLE GIG CARD ELEMENT (SAFE DOM CREATION WITH textContent)
+    function buildGigCardElement(job) {
+      const status = getJobStatus(job);
+      const isFilled = status === 'Filled';
+      const workType = getJobWorkType(job);
+      const posterHandle = getPosterHandle(job);
+      const isSaved = savedJobIds.some(id => String(id) === String(job.id));
+      const isOwned = isJobOwnedByCurrentUser(job);
+      const isApplied = applications.some(a => String(a.gigId) === String(job.id) &&
+        (!currentUser || !a.applicantEmail || a.applicantEmail.toLowerCase() === currentUser.email.toLowerCase()));
+
+      const matchColor = job.match.score >= 85
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : job.match.score >= 70
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+      const card = document.createElement('article');
+      card.className = `bg-white rounded-3xl border ${isFilled ? 'border-slate-200/70 opacity-80' : 'border-slate-200/90 hover:shadow-md hover:border-indigo-200'} p-5 flex flex-col justify-between transition-all group`;
+
+      // Top section
+      const topDiv = document.createElement('div');
+
+      const headerRow = document.createElement('div');
+      headerRow.className = 'flex items-start justify-between gap-2 mb-3';
+
+      const leftBadges = document.createElement('div');
+      leftBadges.className = 'flex flex-wrap items-center gap-1.5';
+
+      const catBadge = document.createElement('span');
+      catBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700';
+      catBadge.textContent = job.category || 'Other';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50/80 text-indigo-700';
+      typeBadge.textContent = workType;
+
+      const statusBadge = document.createElement('span');
+      statusBadge.className = isFilled
+        ? 'inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200'
+        : 'inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700';
+      statusBadge.textContent = status;
+
+      leftBadges.appendChild(catBadge);
+      leftBadges.appendChild(typeBadge);
+      leftBadges.appendChild(statusBadge);
+
+      const rightControls = document.createElement('div');
+      rightControls.className = 'flex items-center gap-1.5 shrink-0';
+
+      const matchBadge = document.createElement('span');
+      matchBadge.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${matchColor}`;
+      const sparkIcon = document.createElement('i');
+      sparkIcon.setAttribute('data-lucide', 'sparkles');
+      sparkIcon.className = 'w-3 h-3';
+      const matchText = document.createElement('span');
+      matchText.textContent = `${job.match.score}%`;
+      matchBadge.appendChild(sparkIcon);
+      matchBadge.appendChild(matchText);
+
+      // Bookmark / Save button
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.title = isSaved ? 'Remove from Saved' : 'Save Job';
+      saveBtn.className = `p-1.5 rounded-full border transition-colors ${
+        isSaved
+          ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
+          : 'bg-white border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-200'
+      }`;
+      const bmIcon = document.createElement('i');
+      bmIcon.setAttribute('data-lucide', isSaved ? 'bookmark-check' : 'bookmark');
+      bmIcon.className = 'w-3.5 h-3.5';
+      saveBtn.appendChild(bmIcon);
+      saveBtn.addEventListener('click', () => toggleSaveJob(job.id));
+
+      rightControls.appendChild(matchBadge);
+      rightControls.appendChild(saveBtn);
+
+      headerRow.appendChild(leftBadges);
+      headerRow.appendChild(rightControls);
+
+      // Title
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors cursor-pointer leading-snug mb-1.5';
+      titleEl.textContent = job.title || 'Untitled Gig';
+      titleEl.addEventListener('click', () => openDetailsModal(job.id));
+
+      // Posted Date + Poster Info ("Posted 2 days ago by @ali")
+      const metaLine = document.createElement('p');
+      metaLine.className = 'text-[11px] font-medium text-slate-400 mb-2.5';
+      metaLine.textContent = `${formatRelativeTime(job.created_at)} by ${posterHandle}`;
+
+      // Location row
+      const locRow = document.createElement('div');
+      locRow.className = 'flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-3';
+      const locSpan = document.createElement('span');
+      locSpan.className = 'inline-flex items-center gap-1 font-medium text-slate-700';
+      const pinIcon = document.createElement('i');
+      pinIcon.setAttribute('data-lucide', 'map-pin');
+      pinIcon.className = 'w-3.5 h-3.5 text-indigo-500 shrink-0';
+      const locText = document.createElement('span');
+      locText.textContent = job.location || 'Near Campus';
+      locSpan.appendChild(pinIcon);
+      locSpan.appendChild(locText);
+      locRow.appendChild(locSpan);
+
+      // Short description preview
+      const descPreview = document.createElement('p');
+      descPreview.className = 'text-xs text-slate-500 line-clamp-2 mb-4';
+      descPreview.textContent = job.description || '';
+
+      topDiv.appendChild(headerRow);
+      topDiv.appendChild(titleEl);
+      topDiv.appendChild(metaLine);
+      topDiv.appendChild(locRow);
+      topDiv.appendChild(descPreview);
+
+      // Bottom section
+      const bottomDiv = document.createElement('div');
+
+      // Pay & Contact box
+      const payBox = document.createElement('div');
+      payBox.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-3';
+
+      const payTop = document.createElement('div');
+      payTop.className = 'flex items-baseline justify-between gap-2';
+
+      const payValue = document.createElement('span');
+      payValue.className = 'font-display font-extrabold text-base text-slate-900';
+      payValue.textContent = job.pay || 'Negotiable';
+
+      const contactBadge = document.createElement('span');
+      contactBadge.className = 'text-[11px] font-medium text-slate-500 truncate max-w-[140px]';
+      contactBadge.textContent = job.contact ? job.contact : 'Campus verified';
+
+      payTop.appendChild(payValue);
+      payTop.appendChild(contactBadge);
+      payBox.appendChild(payTop);
+
+      // Match reason line
+      const reasonLine = document.createElement('p');
+      reasonLine.className = 'text-[11px] font-medium text-slate-500 flex items-center gap-1.5 mb-4 truncate';
+      const checkIcon = document.createElement('i');
+      checkIcon.setAttribute('data-lucide', 'check-circle-2');
+      checkIcon.className = 'w-3.5 h-3.5 text-emerald-500 shrink-0';
+      const reasonSpan = document.createElement('span');
+      reasonSpan.className = 'truncate';
+      reasonSpan.textContent = job.match.explanation;
+      reasonLine.appendChild(checkIcon);
+      reasonLine.appendChild(reasonSpan);
+
+      // Actions row
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'flex items-center gap-2 pt-1';
+
+      if (isOwned) {
+        const manageBtn = document.createElement('button');
+        manageBtn.type = 'button';
+        manageBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 transition-colors';
+        const appCount = applications.filter(a => String(a.gigId) === String(job.id)).length;
+        manageBtn.textContent = `Manage (${appCount} ${appCount === 1 ? 'Applicant' : 'Applicants'})`;
+        manageBtn.addEventListener('click', () => switchMainTab('postings'));
+        actionsRow.appendChild(manageBtn);
+      } else if (isFilled) {
+        const filledBtn = document.createElement('button');
+        filledBtn.disabled = true;
+        filledBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 cursor-default';
+        filledBtn.textContent = 'Position Filled';
+        actionsRow.appendChild(filledBtn);
+      } else if (isApplied) {
+        const appliedBtn = document.createElement('button');
+        appliedBtn.disabled = true;
+        appliedBtn.className = 'flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default';
+        const chk = document.createElement('i');
+        chk.setAttribute('data-lucide', 'check');
+        chk.className = 'w-4 h-4';
+        const lbl = document.createElement('span');
+        lbl.textContent = 'Applied';
+        appliedBtn.appendChild(chk);
+        appliedBtn.appendChild(lbl);
+        actionsRow.appendChild(appliedBtn);
+      } else {
+        const applyBtn = document.createElement('button');
+        applyBtn.type = 'button';
+        applyBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-2xs';
+        applyBtn.textContent = 'Apply Now';
+        applyBtn.addEventListener('click', () => openApplyModal(job.id));
+        actionsRow.appendChild(applyBtn);
+      }
+
+      const detailsBtn = document.createElement('button');
+      detailsBtn.type = 'button';
+      detailsBtn.className = 'py-2.5 px-3.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors';
+      detailsBtn.textContent = 'Details';
+      detailsBtn.addEventListener('click', () => openDetailsModal(job.id));
+      actionsRow.appendChild(detailsBtn);
+
+      if (isOwned) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => handleDeleteJob(job.id));
+        actionsRow.appendChild(deleteBtn);
+      }
+
+      bottomDiv.appendChild(payBox);
+      bottomDiv.appendChild(reasonLine);
+      bottomDiv.appendChild(actionsRow);
+
+      card.appendChild(topDiv);
+      card.appendChild(bottomDiv);
+      return card;
+    }
+
+    // 10. RENDER MAIN GIG FEED
     function renderGigs() {
       const grid = document.getElementById('gigsGrid');
       const loadingState = document.getElementById('loadingFeedState');
@@ -767,8 +1423,10 @@
 
       loadingState.classList.add('hidden');
 
-      const minPayFilter = Number(document.getElementById('payFilterSelect').value);
+      const [minPay, maxPay] = document.getElementById('payFilterSelect').value.split('-').map(Number);
+      const workTypeFilter = document.getElementById('workTypeFilterSelect').value;
       const campusOnly = document.getElementById('campusOnlyToggle').checked;
+      const showFilled = document.getElementById('showFilledToggle').checked;
       const sortBy = document.getElementById('sortSelect').value;
       const uniShort = userPreferences.university.split(' (')[0].toLowerCase();
 
@@ -778,7 +1436,15 @@
         match: calculateMatch(job)
       }));
 
-      // Client-side secondary refinements
+      // Hide Filled gigs by default unless "Show filled" is checked
+      if (!showFilled) {
+        enriched = enriched.filter(j => getJobStatus(j) !== 'Filled');
+      }
+
+      if (workTypeFilter !== 'All') {
+        enriched = enriched.filter(j => getJobWorkType(j).toLowerCase() === workTypeFilter.toLowerCase());
+      }
+
       if (campusOnly) {
         enriched = enriched.filter(j => {
           const loc = (j.location || '').toLowerCase();
@@ -786,8 +1452,8 @@
         });
       }
 
-      if (minPayFilter > 0) {
-        enriched = enriched.filter(j => j.numericPay >= minPayFilter);
+      if (!isNaN(minPay) && !isNaN(maxPay)) {
+        enriched = enriched.filter(j => j.numericPay >= minPay && j.numericPay <= maxPay);
       }
 
       if (sortBy === 'match') {
@@ -796,8 +1462,10 @@
         enriched.sort((a, b) => b.numericPay - a.numericPay);
       } else if (sortBy === 'newest') {
         enriched.sort((a, b) => {
-          const tA = new Date(a.created_at || 0).getTime() || Number(a.id) || 0;
-          const tB = new Date(b.created_at || 0).getTime() || Number(b.id) || 0;
+          const dA = parseUtcDate(a.created_at);
+          const dB = parseUtcDate(b.created_at);
+          const tA = dA ? dA.getTime() : Number(a.id) || 0;
+          const tB = dB ? dB.getTime() : Number(b.id) || 0;
           return tB - tA;
         });
       }
@@ -812,170 +1480,195 @@
       }
 
       emptyState.classList.add('hidden');
-
-      enriched.forEach(job => {
-        const isApplied = applications.some(a => String(a.gigId) === String(job.id));
-        const matchColor = job.match.score >= 85
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : job.match.score >= 70
-            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-            : 'bg-slate-100 text-slate-700 border-slate-200';
-
-        const card = document.createElement('article');
-        card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col justify-between hover:shadow-md hover:border-indigo-200 transition-all group';
-
-        // Top section
-        const topDiv = document.createElement('div');
-
-        const headerRow = document.createElement('div');
-        headerRow.className = 'flex items-start justify-between gap-2 mb-3';
-
-        const catBadge = document.createElement('span');
-        catBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700';
-        catBadge.textContent = job.category || 'Other';
-
-        const matchBadge = document.createElement('span');
-        matchBadge.className = `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${matchColor} shrink-0`;
-        const sparkIcon = document.createElement('i');
-        sparkIcon.setAttribute('data-lucide', 'sparkles');
-        sparkIcon.className = 'w-3 h-3';
-        const matchText = document.createElement('span');
-        matchText.textContent = `${job.match.score}% Match`;
-        matchBadge.appendChild(sparkIcon);
-        matchBadge.appendChild(matchText);
-
-        headerRow.appendChild(catBadge);
-        headerRow.appendChild(matchBadge);
-
-        // Title
-        const titleEl = document.createElement('h3');
-        titleEl.className = 'font-display font-bold text-base text-slate-900 group-hover:text-indigo-600 transition-colors cursor-pointer leading-snug mb-2';
-        titleEl.textContent = job.title || 'Untitled Gig';
-        titleEl.addEventListener('click', () => openDetailsModal(job.id));
-
-        // Location row
-        const locRow = document.createElement('div');
-        locRow.className = 'flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-3';
-        const locSpan = document.createElement('span');
-        locSpan.className = 'inline-flex items-center gap-1 font-medium text-slate-700';
-        const pinIcon = document.createElement('i');
-        pinIcon.setAttribute('data-lucide', 'map-pin');
-        pinIcon.className = 'w-3.5 h-3.5 text-indigo-500 shrink-0';
-        const locText = document.createElement('span');
-        locText.textContent = job.location || 'Near Campus';
-        locSpan.appendChild(pinIcon);
-        locSpan.appendChild(locText);
-        locRow.appendChild(locSpan);
-
-        // Short description preview
-        const descPreview = document.createElement('p');
-        descPreview.className = 'text-xs text-slate-500 line-clamp-2 mb-4';
-        descPreview.textContent = job.description || '';
-
-        topDiv.appendChild(headerRow);
-        topDiv.appendChild(titleEl);
-        topDiv.appendChild(locRow);
-        topDiv.appendChild(descPreview);
-
-        // Bottom section
-        const bottomDiv = document.createElement('div');
-
-        // Pay & Contact box
-        const payBox = document.createElement('div');
-        payBox.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-3';
-
-        const payTop = document.createElement('div');
-        payTop.className = 'flex items-baseline justify-between gap-2';
-
-        const payValue = document.createElement('span');
-        payValue.className = 'font-display font-extrabold text-base text-slate-900';
-        payValue.textContent = job.pay || 'Negotiable';
-
-        const dateBadge = document.createElement('span');
-        dateBadge.className = 'text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0';
-        dateBadge.textContent = formatCreatedAt(job.created_at);
-
-        payTop.appendChild(payValue);
-        payTop.appendChild(dateBadge);
-
-        const contactLine = document.createElement('p');
-        contactLine.className = 'text-[11px] text-slate-500 mt-1 flex items-center gap-1 truncate';
-        const userIcon = document.createElement('i');
-        userIcon.setAttribute('data-lucide', 'message-circle');
-        userIcon.className = 'w-3 h-3 text-slate-400 shrink-0';
-        const contactText = document.createElement('span');
-        contactText.className = 'truncate';
-        contactText.textContent = job.contact ? `Contact: ${job.contact}` : 'Campus listing';
-        contactLine.appendChild(userIcon);
-        contactLine.appendChild(contactText);
-
-        payBox.appendChild(payTop);
-        payBox.appendChild(contactLine);
-
-        // Match reason line
-        const reasonLine = document.createElement('p');
-        reasonLine.className = 'text-[11px] font-medium text-slate-500 flex items-center gap-1.5 mb-4 truncate';
-        const checkIcon = document.createElement('i');
-        checkIcon.setAttribute('data-lucide', 'check-circle-2');
-        checkIcon.className = 'w-3.5 h-3.5 text-emerald-500 shrink-0';
-        const reasonSpan = document.createElement('span');
-        reasonSpan.className = 'truncate';
-        reasonSpan.textContent = job.match.explanation;
-        reasonLine.appendChild(checkIcon);
-        reasonLine.appendChild(reasonSpan);
-
-        // Actions row
-        const actionsRow = document.createElement('div');
-        actionsRow.className = 'flex items-center gap-2 pt-1';
-
-        if (isApplied) {
-          const appliedBtn = document.createElement('button');
-          appliedBtn.disabled = true;
-          appliedBtn.className = 'flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default';
-          const chk = document.createElement('i');
-          chk.setAttribute('data-lucide', 'check');
-          chk.className = 'w-4 h-4';
-          const lbl = document.createElement('span');
-          lbl.textContent = 'Applied';
-          appliedBtn.appendChild(chk);
-          appliedBtn.appendChild(lbl);
-          actionsRow.appendChild(appliedBtn);
-        } else {
-          const applyBtn = document.createElement('button');
-          applyBtn.type = 'button';
-          applyBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] transition-all shadow-2xs';
-          applyBtn.textContent = 'Apply Now';
-          applyBtn.addEventListener('click', () => openApplyModal(job.id));
-          actionsRow.appendChild(applyBtn);
-        }
-
-        const detailsBtn = document.createElement('button');
-        detailsBtn.type = 'button';
-        detailsBtn.className = 'py-2.5 px-3.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors';
-        detailsBtn.textContent = 'Details';
-        detailsBtn.addEventListener('click', () => openDetailsModal(job.id));
-        actionsRow.appendChild(detailsBtn);
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors';
-        deleteBtn.textContent = 'Delete';
-        deleteBtn.addEventListener('click', () => handleDeleteJob(job.id));
-        actionsRow.appendChild(deleteBtn);
-
-        bottomDiv.appendChild(payBox);
-        bottomDiv.appendChild(reasonLine);
-        bottomDiv.appendChild(actionsRow);
-
-        card.appendChild(topDiv);
-        card.appendChild(bottomDiv);
-        grid.appendChild(card);
-      });
-
+      enriched.forEach(job => grid.appendChild(buildGigCardElement(job)));
       lucide.createIcons();
     }
 
-    // 9. UNIVERSITY & PREFERENCES SYNC
+    // 11. SAVED / BOOKMARKED JOBS FLOW
+    function toggleSaveJob(jobId) {
+      const idStr = String(jobId);
+      const exists = savedJobIds.some(id => String(id) === idStr);
+      if (exists) {
+        savedJobIds = savedJobIds.filter(id => String(id) !== idStr);
+        showToast('Removed from Saved Jobs');
+      } else {
+        savedJobIds.unshift(jobId);
+        showToast('Job bookmarked to Saved Jobs!');
+      }
+      saveState(STORAGE_KEYS.saved, savedJobIds);
+      updateWorkspaceBadges();
+      renderGigs();
+      if (activeMainTab === 'saved') renderSavedJobs();
+    }
+
+    function renderSavedJobs() {
+      const grid = document.getElementById('savedJobsGrid');
+      const empty = document.getElementById('emptySavedState');
+      grid.innerHTML = '';
+
+      const savedList = jobsData
+        .filter(job => savedJobIds.some(id => String(id) === String(job.id)))
+        .map(job => ({
+          ...job,
+          numericPay: parseNumericPay(job.pay),
+          match: calculateMatch(job)
+        }));
+
+      if (savedList.length === 0) {
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+      savedList.forEach(job => grid.appendChild(buildGigCardElement(job)));
+      lucide.createIcons();
+    }
+
+    // 12. STUDENT ACCOUNTS (LOGIN / SIGN UP / LOGOUT)
+    function openAuthModal(mode = 'login') {
+      document.getElementById('authForm').reset();
+      document.getElementById('authErrorBox').classList.add('hidden');
+      setAuthMode(mode);
+      openModal('authModal');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginBtn = document.getElementById('authModeLoginBtn');
+      const regBtn = document.getElementById('authModeRegisterBtn');
+      const nameWrap = document.getElementById('authNameWrapper');
+      const nameInput = document.getElementById('authNameInput');
+      const passInput = document.getElementById('authPasswordInput');
+      const passHint = document.getElementById('authPasswordHint');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const heading = document.getElementById('authModalHeading');
+      document.getElementById('authErrorBox').classList.add('hidden');
+
+      if (mode === 'register') {
+        regBtn.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all';
+        loginBtn.className = 'py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all';
+        nameWrap.classList.remove('hidden');
+        nameInput.required = true;
+        passInput.minLength = 8;
+        passHint.classList.remove('hidden');
+        heading.textContent = 'Create Student Account';
+        submitBtn.textContent = 'Sign up';
+      } else {
+        loginBtn.className = 'py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all';
+        regBtn.className = 'py-2 rounded-xl text-xs font-semibold text-slate-600 transition-all';
+        nameWrap.classList.add('hidden');
+        nameInput.required = false;
+        passInput.removeAttribute('minlength');
+        passHint.classList.add('hidden');
+        heading.textContent = 'Log in to UniGig';
+        submitBtn.textContent = 'Log in';
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('authErrorBox');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      errorBox.classList.add('hidden');
+
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const username = document.getElementById('authNameInput').value.trim();
+
+      if (authMode === 'register' && password.length < 8) {
+        errorBox.textContent = 'Password must be at least 8 characters.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const endpoint = authMode === 'register' ? '/api/register' : '/api/login';
+      const body = authMode === 'register'
+        ? { username, email, password }
+        : { email, password };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = authMode === 'register' ? 'Signing up...' : 'Logging in...';
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const errMsg = data.error || 'Authentication failed. Please check your details.';
+          errorBox.textContent = errMsg;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        if (data && data.user) {
+          currentUser = data.user;
+        } else {
+          await fetchCurrentUser();
+        }
+
+        updateAccountUI();
+        closeModal('authModal');
+        await fetchJobs();
+        showToast(authMode === 'register'
+          ? `Welcome to UniGig, @${currentUser ? currentUser.username : username}!`
+          : `Logged in as @${currentUser ? currentUser.username : email}`);
+      } catch (err) {
+        errorBox.textContent = 'Network error. Please try again.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = authMode === 'register' ? 'Sign up' : 'Log in';
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        const response = await fetch('/api/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showToast(data.error || 'Failed to log out.', true);
+          return;
+        }
+      } catch (err) {
+        // Proceed with local UI reset if offline
+      }
+
+      currentUser = null;
+      updateAccountUI();
+      updateWorkspaceBadges();
+      await fetchJobs();
+      showToast('Logged out.');
+    }
+
+    function updateAccountUI() {
+      const loggedOutGroup = document.getElementById('navLoggedOutGroup');
+      const loggedInGroup = document.getElementById('navLoggedInGroup');
+      const usernameBadge = document.getElementById('navUsernameBadge');
+      const sub = document.getElementById('postGigAccountSubtitle');
+
+      if (currentUser && currentUser.username) {
+        loggedOutGroup.classList.add('hidden');
+        loggedInGroup.classList.remove('hidden');
+        loggedInGroup.classList.add('flex');
+        usernameBadge.textContent = `@${currentUser.username}`;
+        if (sub) sub.textContent = `Posting as @${currentUser.username} · Visible immediately on the campus feed.`;
+      } else {
+        loggedInGroup.classList.add('hidden');
+        loggedInGroup.classList.remove('flex');
+        loggedOutGroup.classList.remove('hidden');
+        if (sub) sub.textContent = 'Log in to post a gig on the campus feed.';
+      }
+    }
+
+    // 13. UNIVERSITY & PREFERENCES SYNC
     function handleNavUniversityChange(uni) {
       userPreferences.university = uni;
       document.getElementById('prefUniversity').value = uni;
@@ -1076,22 +1769,37 @@
     function resetFilters() {
       selectedCategory = 'All';
       document.getElementById('searchInput').value = '';
-      document.getElementById('payFilterSelect').value = '0';
+      document.getElementById('workTypeFilterSelect').value = 'All';
+      document.getElementById('payFilterSelect').value = '0-99999';
       document.getElementById('campusOnlyToggle').checked = false;
+      document.getElementById('showFilledToggle').checked = false;
       renderCategoryBar();
       fetchJobs();
     }
 
-    // 10. POST A GIG FLOW (POST /api/jobs)
+    // 14. POST A GIG FLOW (REQUIRES LOGIN, POST /api/jobs)
     function openPostGigModal() {
+      if (!currentUser) {
+        showToast('Please log in to post a job.', true);
+        openAuthModal('login');
+        return;
+      }
+
       document.getElementById('postGigForm').reset();
       document.getElementById('postGigErrorBox').classList.add('hidden');
       document.getElementById('newGigLocation').value = userPreferences.university;
+      updateAccountUI();
       openModal('postGigModal');
     }
 
     async function handleCreateGig(e) {
       e.preventDefault();
+
+      if (!currentUser) {
+        closeModal('postGigModal');
+        openAuthModal('login');
+        return;
+      }
 
       const errorBox = document.getElementById('postGigErrorBox');
       const submitBtn = document.getElementById('publishGigBtn');
@@ -1103,15 +1811,15 @@
         pay: document.getElementById('newGigPay').value.trim(),
         location: document.getElementById('newGigLocation').value.trim(),
         category: document.getElementById('newGigCategory').value,
-        contact: document.getElementById('newGigContact').value.trim(),
-        delete_code: document.getElementById('newGigDeleteCode').value.trim()
+        work_type: document.getElementById('newGigWorkType').value,
+        contact: document.getElementById('newGigContact').value.trim()
       };
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Publishing...';
 
       try {
-        const response = await fetch('/api/jobs', {
+        const { response, data: result } = await apiFetch('/api/jobs', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -1119,7 +1827,10 @@
           body: JSON.stringify(payload)
         });
 
-        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          closeModal('postGigModal');
+          return;
+        }
 
         if (!response.ok) {
           const errMsg = result.error || result.message || 'Failed to publish job. Please check your inputs.';
@@ -1127,6 +1838,12 @@
           errorBox.classList.remove('hidden');
           showToast(errMsg, true);
           return;
+        }
+
+        const createdId = result.id || (result.job && result.job.id);
+        if (createdId != null) {
+          jobStatusMap[String(createdId)] = 'Open';
+          saveState(STORAGE_KEYS.statuses, jobStatusMap);
         }
 
         closeModal('postGigModal');
@@ -1147,7 +1864,7 @@
       }
     }
 
-    // 11. QUICK APPLY FLOW & MY APPLICATIONS VIEW
+    // 15. APPLY FLOW (APPLICANT DETAILS + NOTIFICATIONS TO POSTER)
     function openApplyModal(gigId) {
       const gig = jobsData.find(g => String(g.id) === String(gigId));
       if (!gig) return;
@@ -1155,6 +1872,12 @@
       document.getElementById('applyGigId').value = gig.id;
       document.getElementById('applyModalGigTitle').textContent = gig.title;
       document.getElementById('applyForm').reset();
+
+      if (currentUser) {
+        document.getElementById('applyFullName').value = currentUser.name;
+        document.getElementById('applyEmail').value = currentUser.email;
+      }
+
       openModal('applyModal');
     }
 
@@ -1164,71 +1887,135 @@
       const gig = jobsData.find(g => String(g.id) === String(gigId));
       if (!gig) return;
 
-      const availability = document.getElementById('applyAvailability').value.trim();
+      const applicantName = document.getElementById('applyFullName').value.trim();
+      const applicantEmail = document.getElementById('applyEmail').value.trim();
+      const applicantPhone = document.getElementById('applyPhone').value.trim();
       const pitch = document.getElementById('applyPitch').value.trim();
 
-      applications.unshift({
+      const newApp = {
+        id: `app_${Date.now()}`,
         gigId: gig.id,
         gigTitle: gig.title,
         category: gig.category || 'Other',
         location: gig.location || 'Near Campus',
         contact: gig.contact || 'Poster',
         payText: gig.pay || 'Negotiable',
-        availability,
+        applicantName,
+        applicantEmail,
+        applicantPhone,
         pitch,
         appliedAt: 'Just now',
         status: 'Sent to Poster'
-      });
+      };
 
-      document.getElementById('appCounterBadge').textContent = applications.length;
+      applications.unshift(newApp);
+      saveState(STORAGE_KEYS.apps, applications);
+
+      // Push Activity Notification so the poster sees the new application immediately
+      notifications.unshift({
+        id: `notif_${Date.now()}`,
+        type: 'application',
+        gigId: gig.id,
+        title: `New application for "${gig.title}"`,
+        body: `${applicantName} (${applicantPhone} · ${applicantEmail}) applied: "${pitch}"`,
+        time: 'Just now',
+        read: false
+      });
+      saveState(STORAGE_KEYS.notifs, notifications);
+
+      updateWorkspaceBadges();
       closeModal('applyModal');
       closeModal('detailsModal');
       renderGigs();
       renderApplications();
-      showToast('Application noted! Check My Applications for contact details.');
+      showToast('Application sent! Poster notified in Activity.');
     }
 
-    function toggleApplicationsView() {
-      const appsView = document.getElementById('applicationsView');
-      if (appsView.classList.contains('hidden')) {
-        switchMainTab('applications');
+    // 16. WORKSPACE TABS & BADGES (FEED / ACTIVITY / SAVED / MY POSTINGS / MY APPLICATIONS)
+    function getMySubmittedApplications() {
+      if (!currentUser) return applications;
+      return applications.filter(a => !a.applicantEmail || a.applicantEmail.toLowerCase() === currentUser.email.toLowerCase());
+    }
+
+    function getMyOwnedPostings() {
+      return jobsData.filter(job => isJobOwnedByCurrentUser(job));
+    }
+
+    function updateWorkspaceBadges() {
+      const appCount = getMySubmittedApplications().length;
+      const postCount = getMyOwnedPostings().length;
+      const savedCount = savedJobIds.length;
+      const unreadNotifs = notifications.filter(n => !n.read).length;
+
+      document.getElementById('appCounterBadge').textContent = appCount;
+      document.getElementById('postingsCounterBadge').textContent = postCount;
+      document.getElementById('savedCounterBadge').textContent = savedCount;
+
+      const notifBadge = document.getElementById('notifCounterBadge');
+      if (unreadNotifs > 0) {
+        notifBadge.textContent = unreadNotifs;
+        notifBadge.classList.remove('hidden');
       } else {
-        switchMainTab('feed');
+        notifBadge.classList.add('hidden');
       }
     }
 
     function switchMainTab(tab) {
-      const discoverView = document.getElementById('discoverView');
-      const appsView = document.getElementById('applicationsView');
-      const navBtn = document.getElementById('myAppsNavBtn');
+      activeMainTab = tab;
 
-      if (tab === 'applications') {
-        discoverView.classList.add('hidden');
-        appsView.classList.remove('hidden');
-        navBtn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
-        renderApplications();
-      } else {
-        appsView.classList.add('hidden');
-        discoverView.classList.remove('hidden');
-        navBtn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
-        renderGigs();
-      }
+      const views = {
+        feed: document.getElementById('discoverView'),
+        applications: document.getElementById('applicationsView'),
+        postings: document.getElementById('postingsView'),
+        activity: document.getElementById('activityView'),
+        saved: document.getElementById('savedView')
+      };
+
+      const navBtns = {
+        applications: document.getElementById('myAppsNavBtn'),
+        postings: document.getElementById('myPostingsNavBtn'),
+        activity: document.getElementById('activityNavBtn'),
+        saved: document.getElementById('savedNavBtn')
+      };
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === tab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      Object.entries(navBtns).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === tab) {
+          btn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+        } else {
+          btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+        }
+      });
+
+      if (tab === 'applications') renderApplications();
+      else if (tab === 'postings') renderMyPostings();
+      else if (tab === 'activity') renderActivity();
+      else if (tab === 'saved') renderSavedJobs();
+      else renderGigs();
+
       lucide.createIcons();
     }
 
     function renderApplications() {
       const list = document.getElementById('applicationsList');
       const empty = document.getElementById('emptyApplicationsState');
+      const myApps = getMySubmittedApplications();
       list.innerHTML = '';
 
-      if (applications.length === 0) {
+      if (myApps.length === 0) {
         empty.classList.remove('hidden');
         return;
       }
 
       empty.classList.add('hidden');
 
-      applications.forEach(app => {
+      myApps.forEach(app => {
         const card = document.createElement('div');
         card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 space-y-3 shadow-2xs';
 
@@ -1268,29 +2055,29 @@
         const noteBox = document.createElement('div');
         noteBox.className = 'bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 border border-slate-100';
 
-        const pAvail = document.createElement('p');
-        pAvail.className = 'text-slate-700';
-        const bAvail = document.createElement('span');
-        bAvail.className = 'font-semibold text-slate-900';
-        bAvail.textContent = 'Availability: ';
-        pAvail.appendChild(bAvail);
-        pAvail.appendChild(document.createTextNode(app.availability));
+        const pApplicant = document.createElement('p');
+        pApplicant.className = 'text-slate-700';
+        const bApp = document.createElement('span');
+        bApp.className = 'font-semibold text-slate-900';
+        bApp.textContent = 'Submitted As: ';
+        pApplicant.appendChild(bApp);
+        pApplicant.appendChild(document.createTextNode(`${app.applicantName || 'Student'} (${app.applicantPhone || '—'} · ${app.applicantEmail || '—'})`));
 
         const pPitch = document.createElement('p');
         pPitch.className = 'text-slate-600';
         const bPitch = document.createElement('span');
         bPitch.className = 'font-semibold text-slate-900';
-        bPitch.textContent = 'Your Pitch: ';
+        bPitch.textContent = 'Message: ';
         pPitch.appendChild(bPitch);
         pPitch.appendChild(document.createTextNode(`"${app.pitch}"`));
 
-        noteBox.appendChild(pAvail);
+        noteBox.appendChild(pApplicant);
         noteBox.appendChild(pPitch);
 
         const footer = document.createElement('div');
         footer.className = 'flex items-center justify-between text-[11px] text-slate-400 pt-1';
         const contactSpan = document.createElement('span');
-        contactSpan.textContent = `Contact: ${app.contact}`;
+        contactSpan.textContent = `Poster Contact: ${app.contact}`;
         const timeSpan = document.createElement('span');
         timeSpan.textContent = `Applied ${app.appliedAt}`;
         footer.appendChild(contactSpan);
@@ -1305,14 +2092,247 @@
       lucide.createIcons();
     }
 
-    // 12. GIG DETAILS (FETCHES GET /api/jobs/ID) & REPORT LISTING
+    // 17. MY POSTINGS & INCOMING APPLICANTS MANAGEMENT
+    function toggleJobStatus(jobId) {
+      const idStr = String(jobId);
+      const current = jobStatusMap[idStr] || 'Open';
+      const next = current === 'Open' ? 'Filled' : 'Open';
+      jobStatusMap[idStr] = next;
+      saveState(STORAGE_KEYS.statuses, jobStatusMap);
+
+      const job = jobsData.find(j => String(j.id) === idStr);
+      if (job) {
+        notifications.unshift({
+          id: `notif_${Date.now()}`,
+          type: 'status',
+          gigId: job.id,
+          title: `Gig marked as ${next}`,
+          body: `"${job.title}" is now ${next === 'Filled' ? 'Filled and hidden from the default feed.' : 'Open for applications again.'}`,
+          time: 'Just now',
+          read: false
+        });
+        saveState(STORAGE_KEYS.notifs, notifications);
+      }
+
+      updateWorkspaceBadges();
+      renderGigs();
+      if (activeMainTab === 'postings') renderMyPostings();
+      showToast(`Gig marked as ${next}`);
+    }
+
+    function renderMyPostings() {
+      const list = document.getElementById('myPostingsList');
+      const empty = document.getElementById('emptyPostingsState');
+      const ownedJobs = getMyOwnedPostings();
+      list.innerHTML = '';
+
+      if (ownedJobs.length === 0) {
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      ownedJobs.forEach(job => {
+        const status = getJobStatus(job);
+        const isFilled = status === 'Filled';
+        const jobApplicants = applications.filter(a => String(a.gigId) === String(job.id));
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl border border-slate-200/90 p-5 space-y-4 shadow-2xs';
+
+        const header = document.createElement('div');
+        header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+        const info = document.createElement('div');
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'flex items-center gap-2 mb-1';
+
+        const stBadge = document.createElement('span');
+        stBadge.className = isFilled
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        stBadge.textContent = status;
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'text-[11px] text-slate-400';
+        dateSpan.textContent = `${formatRelativeTime(job.created_at)} · ${job.pay}`;
+
+        badgeRow.appendChild(stBadge);
+        badgeRow.appendChild(dateSpan);
+
+        const title = document.createElement('h3');
+        title.className = 'font-display font-bold text-base text-slate-900';
+        title.textContent = job.title;
+
+        info.appendChild(badgeRow);
+        info.appendChild(title);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2 shrink-0';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = isFilled
+          ? 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+          : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200';
+        toggleBtn.textContent = isFilled ? 'Reopen Gig' : 'Mark Filled';
+        toggleBtn.addEventListener('click', () => toggleJobStatus(job.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => handleDeleteJob(job.id));
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(delBtn);
+
+        header.appendChild(info);
+        header.appendChild(actions);
+
+        // Applicants list for this posting
+        const appsBox = document.createElement('div');
+        appsBox.className = 'bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2.5';
+
+        const appsHeading = document.createElement('p');
+        appsHeading.className = 'text-xs font-bold text-slate-700';
+        appsHeading.textContent = `Applicants (${jobApplicants.length})`;
+        appsBox.appendChild(appsHeading);
+
+        if (jobApplicants.length === 0) {
+          const none = document.createElement('p');
+          none.className = 'text-xs text-slate-400';
+          none.textContent = 'No student applications received yet.';
+          appsBox.appendChild(none);
+        } else {
+          jobApplicants.forEach(app => {
+            const row = document.createElement('div');
+            row.className = 'bg-white p-3 rounded-xl border border-slate-200/80 text-xs space-y-1';
+
+            const rowTop = document.createElement('div');
+            rowTop.className = 'flex flex-wrap items-center justify-between gap-2';
+            const nameEl = document.createElement('span');
+            nameEl.className = 'font-bold text-slate-900';
+            nameEl.textContent = app.applicantName || 'Student Applicant';
+
+            const contactEl = document.createElement('span');
+            contactEl.className = 'font-medium text-indigo-600';
+            contactEl.textContent = `${app.applicantPhone || ''} · ${app.applicantEmail || ''}`;
+
+            rowTop.appendChild(nameEl);
+            rowTop.appendChild(contactEl);
+
+            const msgEl = document.createElement('p');
+            msgEl.className = 'text-slate-600';
+            msgEl.textContent = `"${app.pitch}"`;
+
+            row.appendChild(rowTop);
+            row.appendChild(msgEl);
+            appsBox.appendChild(row);
+          });
+        }
+
+        card.appendChild(header);
+        card.appendChild(appsBox);
+        list.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 18. ACTIVITY & NOTIFICATIONS RENDERER
+    function markAllNotificationsRead() {
+      notifications = notifications.map(n => ({ ...n, read: true }));
+      saveState(STORAGE_KEYS.notifs, notifications);
+      updateWorkspaceBadges();
+      renderActivity();
+      showToast('All notifications marked as read.');
+    }
+
+    function renderActivity() {
+      const list = document.getElementById('activityList');
+      const empty = document.getElementById('emptyActivityState');
+      list.innerHTML = '';
+
+      if (notifications.length === 0) {
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      notifications.forEach(item => {
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+          item.read
+            ? 'bg-white border-slate-200/80'
+            : 'bg-indigo-50/50 border-indigo-200 shadow-2xs'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-start gap-3';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5';
+        const icon = document.createElement('i');
+        icon.setAttribute('data-lucide', item.type === 'application' ? 'user-plus' : 'bell');
+        icon.className = 'w-4 h-4';
+        iconWrap.appendChild(icon);
+
+        const textWrap = document.createElement('div');
+        const h4 = document.createElement('h4');
+        h4.className = 'font-display font-bold text-sm text-slate-900';
+        h4.textContent = item.title;
+
+        const p = document.createElement('p');
+        p.className = 'text-xs text-slate-600 mt-0.5';
+        p.textContent = item.body;
+
+        const time = document.createElement('span');
+        time.className = 'inline-block text-[11px] text-slate-400 mt-1';
+        time.textContent = item.time;
+
+        textWrap.appendChild(h4);
+        textWrap.appendChild(p);
+        textWrap.appendChild(time);
+
+        left.appendChild(iconWrap);
+        left.appendChild(textWrap);
+
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shrink-0';
+        viewBtn.textContent = 'View Gig';
+        viewBtn.addEventListener('click', () => {
+          item.read = true;
+          saveState(STORAGE_KEYS.notifs, notifications);
+          updateWorkspaceBadges();
+          openDetailsModal(item.gigId);
+        });
+
+        card.appendChild(left);
+        card.appendChild(viewBtn);
+        list.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // 19. GIG DETAILS (FETCHES GET /api/jobs/ID) & REPORT LISTING
     async function openDetailsModal(gigId) {
       const cachedJob = jobsData.find(g => String(g.id) === String(gigId));
 
-      // Populate immediately with loading or cached preview while fetching fresh detail
       document.getElementById('detailTitle').textContent = cachedJob ? cachedJob.title : 'Loading...';
+      document.getElementById('detailMetaLine').textContent = cachedJob
+        ? `${formatRelativeTime(cachedJob.created_at)} by ${getPosterHandle(cachedJob)}`
+        : 'Loading...';
       document.getElementById('detailPay').textContent = cachedJob ? cachedJob.pay : 'Loading...';
-      document.getElementById('detailSchedule').textContent = cachedJob ? formatCreatedAt(cachedJob.created_at) : '...';
+      document.getElementById('detailSchedule').textContent = cachedJob
+        ? `${getJobWorkType(cachedJob)} · ${getJobStatus(cachedJob)}`
+        : '...';
       document.getElementById('detailLocation').textContent = cachedJob ? cachedJob.location : '...';
       document.getElementById('detailPoster').textContent = cachedJob ? cachedJob.contact : '...';
       document.getElementById('detailDescription').textContent = cachedJob ? cachedJob.description : 'Loading job details...';
@@ -1321,11 +2341,10 @@
       openModal('detailsModal');
 
       try {
-        const response = await fetch(`/api/jobs/${encodeURIComponent(gigId)}`);
+        const { response, data: job } = await apiFetch(`/api/jobs/${encodeURIComponent(gigId)}`);
         if (!response.ok) {
-          throw new Error('Failed to load job details');
+          throw new Error(job.error || 'Failed to load job details');
         }
-        const job = await response.json();
         populateDetailsModal(job);
       } catch (err) {
         if (cachedJob) {
@@ -1338,7 +2357,14 @@
 
     function populateDetailsModal(job) {
       const match = calculateMatch(job);
-      const isApplied = applications.some(a => String(a.gigId) === String(job.id));
+      const status = getJobStatus(job);
+      const isFilled = status === 'Filled';
+      const workType = getJobWorkType(job);
+      const posterHandle = getPosterHandle(job);
+      const isOwned = isJobOwnedByCurrentUser(job);
+      const isSaved = savedJobIds.some(id => String(id) === String(job.id));
+      const isApplied = applications.some(a => String(a.gigId) === String(job.id) &&
+        (!currentUser || !a.applicantEmail || a.applicantEmail.toLowerCase() === currentUser.email.toLowerCase()));
 
       const badgesEl = document.getElementById('detailBadges');
       badgesEl.innerHTML = '';
@@ -1348,14 +2374,22 @@
       catBadge.textContent = job.category || 'Other';
       badgesEl.appendChild(catBadge);
 
-      const idBadge = document.createElement('span');
-      idBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-700';
-      idBadge.textContent = `Job #${job.id}`;
-      badgesEl.appendChild(idBadge);
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700';
+      typeBadge.textContent = workType;
+      badgesEl.appendChild(typeBadge);
+
+      const stBadge = document.createElement('span');
+      stBadge.className = isFilled
+        ? 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700'
+        : 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700';
+      stBadge.textContent = status;
+      badgesEl.appendChild(stBadge);
 
       document.getElementById('detailTitle').textContent = job.title || 'Untitled Gig';
+      document.getElementById('detailMetaLine').textContent = `${formatRelativeTime(job.created_at)} by ${posterHandle}`;
       document.getElementById('detailPay').textContent = job.pay || 'Negotiable';
-      document.getElementById('detailSchedule').textContent = formatCreatedAt(job.created_at);
+      document.getElementById('detailSchedule').textContent = `${workType} · ${status}`;
       document.getElementById('detailLocation').textContent = job.location || 'Near Campus';
       document.getElementById('detailPoster').textContent = job.contact || '—';
       document.getElementById('detailDescription').textContent = job.description || 'No description provided.';
@@ -1379,10 +2413,59 @@
       matchBox.appendChild(matchHeader);
       matchBox.appendChild(matchSub);
 
+      // Owner controls & applicant viewer
+      const ownerSection = document.getElementById('detailOwnerSection');
+      if (isOwned) {
+        ownerSection.classList.remove('hidden');
+        const toggleBtn = document.getElementById('detailToggleStatusBtn');
+        toggleBtn.textContent = isFilled ? 'Reopen Gig' : 'Mark as Filled';
+        toggleBtn.onclick = () => {
+          toggleJobStatus(job.id);
+          populateDetailsModal(job);
+        };
+
+        const appsListEl = document.getElementById('detailApplicantsList');
+        appsListEl.innerHTML = '';
+        const jobApps = applications.filter(a => String(a.gigId) === String(job.id));
+
+        const heading = document.createElement('p');
+        heading.className = 'text-[11px] font-bold text-violet-900';
+        heading.textContent = `Incoming Applicants (${jobApps.length})`;
+        appsListEl.appendChild(heading);
+
+        if (jobApps.length === 0) {
+          const emptyMsg = document.createElement('p');
+          emptyMsg.className = 'text-xs text-violet-700/80';
+          emptyMsg.textContent = 'No student applications yet.';
+          appsListEl.appendChild(emptyMsg);
+        } else {
+          jobApps.forEach(a => {
+            const item = document.createElement('div');
+            item.className = 'p-2.5 rounded-xl bg-white border border-violet-200/70 text-xs space-y-0.5';
+            const top = document.createElement('p');
+            top.className = 'font-bold text-slate-900';
+            top.textContent = `${a.applicantName} · ${a.applicantPhone} (${a.applicantEmail})`;
+            const note = document.createElement('p');
+            note.className = 'text-slate-600';
+            note.textContent = `"${a.pitch}"`;
+            item.appendChild(top);
+            item.appendChild(note);
+            appsListEl.appendChild(item);
+          });
+        }
+      } else {
+        ownerSection.classList.add('hidden');
+      }
+
       const actionBox = document.getElementById('detailApplyAction');
       actionBox.innerHTML = '';
 
-      if (isApplied) {
+      if (isFilled) {
+        const filledSpan = document.createElement('span');
+        filledSpan.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        filledSpan.textContent = 'Position Filled';
+        actionBox.appendChild(filledSpan);
+      } else if (isApplied) {
         const appliedSpan = document.createElement('span');
         appliedSpan.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
         const chk = document.createElement('i');
@@ -1403,38 +2486,92 @@
         actionBox.appendChild(btn);
       }
 
+      const detailBookmarkBtn = document.getElementById('detailBookmarkBtn');
+      if (detailBookmarkBtn) {
+        detailBookmarkBtn.querySelector('span').textContent = isSaved ? 'Saved' : 'Save';
+        detailBookmarkBtn.onclick = () => {
+          toggleSaveJob(job.id);
+          populateDetailsModal(job);
+        };
+      }
+
       const detailDeleteBtn = document.getElementById('detailDeleteBtn');
+      const detailDeleteConfirmBox = document.getElementById('detailDeleteConfirmBox');
+      if (detailDeleteConfirmBox) detailDeleteConfirmBox.classList.add('hidden');
       if (detailDeleteBtn) {
-        detailDeleteBtn.onclick = () => handleDeleteJob(job.id);
+        if (isOwned) {
+          detailDeleteBtn.classList.remove('hidden');
+          detailDeleteBtn.onclick = () => {
+            pendingDeleteJobId = job.id;
+            if (detailDeleteConfirmBox) {
+              detailDeleteConfirmBox.classList.remove('hidden');
+              const confirmBtn = document.getElementById('confirmDetailDeleteBtn');
+              if (confirmBtn) {
+                confirmBtn.onclick = () => executeDeleteJob(job.id);
+              }
+            }
+          };
+        } else {
+          detailDeleteBtn.classList.add('hidden');
+        }
       }
 
       lucide.createIcons();
     }
 
-    async function handleDeleteJob(jobId) {
-      const code = prompt('Enter the delete code for this post:');
-      if (code === null) return;
+    function cancelDetailDelete() {
+      pendingDeleteJobId = null;
+      const box = document.getElementById('detailDeleteConfirmBox');
+      if (box) box.classList.add('hidden');
+    }
 
+    async function handleDeleteJob(jobId) {
+      // Open Details modal with inline confirmation prompt (avoids native confirm/alert popups)
+      const job = jobsData.find(j => String(j.id) === String(jobId));
+      if (job) {
+        populateDetailsModal(job);
+        openModal('detailsModal');
+        const box = document.getElementById('detailDeleteConfirmBox');
+        const confirmBtn = document.getElementById('confirmDetailDeleteBtn');
+        if (box && confirmBtn) {
+          box.classList.remove('hidden');
+          confirmBtn.onclick = () => executeDeleteJob(job.id);
+        }
+      } else {
+        await executeDeleteJob(jobId);
+      }
+    }
+
+    async function executeDeleteJob(jobId) {
       try {
-        const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
+        const { response, data: result } = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ delete_code: code })
+          }
         });
 
-        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          closeModal('detailsModal');
+          return;
+        }
 
         if (!response.ok) {
-          const errMsg = result.error || result.message || 'Invalid delete code or unable to delete job.';
+          const errMsg = result.error || result.message || 'Unable to delete job.';
           showToast(errMsg, true);
           return;
         }
 
         jobsData = jobsData.filter(j => String(j.id) !== String(jobId));
+        savedJobIds = savedJobIds.filter(id => String(id) !== String(jobId));
+        saveState(STORAGE_KEYS.saved, savedJobIds);
+        updateWorkspaceBadges();
+
+        cancelDetailDelete();
         closeModal('detailsModal');
         renderGigs();
+        if (activeMainTab === 'postings') renderMyPostings();
+        if (activeMainTab === 'saved') renderSavedJobs();
         showToast('Job deleted');
       } catch (err) {
         showToast('Network error while deleting job.', true);
@@ -1488,6 +2625,7 @@
         setTimeout(() => toast.remove(), 250);
       }, 3200);
     }
+
   </script>
 </body>
 </html>

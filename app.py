@@ -1,12 +1,23 @@
 import os
+import re
 import sqlite3
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, session
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__, static_folder="static")
 
+# Secret key signs the login cookie. On the live site it comes from the WSGI file.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(BASE_DIR, "jobs.db")
+
+# Set to "utm.my" (or your uni domain) to accept only university emails. "" = any email.
+ALLOWED_EMAIL_DOMAIN = ""
+
+CATEGORIES = ["Tutoring", "Food & Cafe", "Library", "Admin", "Other"]
+WORK_TYPES = ["Part-time", "Internship", "Freelance"]
 
 
 def get_db():
@@ -18,28 +29,84 @@ def get_db():
 def init_db():
     with get_db() as db:
         db.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        db.execute("""
             CREATE TABLE IF NOT EXISTS jobs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
                 title TEXT NOT NULL,
                 description TEXT,
                 pay TEXT,
                 location TEXT,
                 category TEXT,
+                work_type TEXT DEFAULT 'Part-time',
                 contact TEXT NOT NULL,
-                delete_code TEXT,
+                status TEXT DEFAULT 'Open',
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        """)
+        # Used on Day 2 and Day 3
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS applications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                job_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT,
+                message TEXT,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS saved_jobs (
+                user_id INTEGER NOT NULL,
+                job_id INTEGER NOT NULL,
+                PRIMARY KEY (user_id, job_id)
+            )
+        """)
+
+        # Sample jobs belong to a demo account that nobody can log in to
         if db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0:
+            cur = db.execute(
+                "INSERT OR IGNORE INTO users (username, email, password_hash) VALUES (?,?,?)",
+                ("unigig_team", "team@unigig.invalid", generate_password_hash(os.urandom(16).hex())),
+            )
+            demo_id = db.execute("SELECT id FROM users WHERE username = 'unigig_team'").fetchone()["id"]
             samples = [
-                ("Library Assistant", "Help shelve books and assist students.", "RM10/hour", "Main Library", "Library", "library@uni.edu"),
-                ("Math Tutor", "Tutor first-year students in calculus.", "RM25/hour", "Block B", "Tutoring", "0123456789"),
-                ("Cafe Helper", "Serve drinks during lunch hours.", "RM8/hour", "Student Cafe", "Food & Cafe", "cafe@uni.edu"),
+                (demo_id, "Library Assistant", "Help shelve books and assist students.", "RM10/hour", "Main Library", "Library", "Part-time", "library@uni.edu"),
+                (demo_id, "Math Tutor", "Tutor first-year students in calculus.", "RM25/hour", "Block B", "Tutoring", "Freelance", "0123456789"),
+                (demo_id, "Cafe Helper", "Serve drinks during lunch hours.", "RM8/hour", "Student Cafe", "Food & Cafe", "Part-time", "cafe@uni.edu"),
             ]
             db.executemany(
-                "INSERT INTO jobs (title, description, pay, location, category, contact) VALUES (?,?,?,?,?,?)",
+                "INSERT INTO jobs (user_id, title, description, pay, location, category, work_type, contact) VALUES (?,?,?,?,?,?,?,?)",
                 samples,
             )
+
+
+def current_user_id():
+    return session.get("user_id")
+
+
+def job_to_dict(row):
+    d = dict(row)
+    d["is_owner"] = (d.pop("user_id") == current_user_id())
+    return d
+
+
+JOB_SELECT = """
+    SELECT j.id, j.user_id, j.title, j.description, j.pay, j.location, j.category,
+           j.work_type, j.contact, j.status, j.created_at, u.username AS poster
+    FROM jobs j JOIN users u ON u.id = j.user_id
+"""
 
 
 @app.route("/")
@@ -47,60 +114,145 @@ def home():
     return send_from_directory("static", "index.html")
 
 
+# ---------- Accounts ----------
+
+@app.route("/api/register", methods=["POST"])
+def register():
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username", "")).strip()
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+
+    if not re.fullmatch(r"[A-Za-z0-9_]{3,20}", username):
+        return jsonify({"error": "Username must be 3-20 letters, numbers or underscores"}), 400
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 120:
+        return jsonify({"error": "Please enter a valid email"}), 400
+    if ALLOWED_EMAIL_DOMAIN and not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+        return jsonify({"error": "Please use your @" + ALLOWED_EMAIL_DOMAIN + " email"}), 400
+    if len(password) < 8 or len(password) > 100:
+        return jsonify({"error": "Password must be 8 to 100 characters"}), 400
+
+    try:
+        with get_db() as db:
+            cur = db.execute(
+                "INSERT INTO users (username, email, password_hash) VALUES (?,?,?)",
+                (username, email, generate_password_hash(password)),
+            )
+            new_id = cur.lastrowid
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "That username or email is already used"}), 409
+
+    session.clear()
+    session["user_id"] = new_id
+    return jsonify({"id": new_id, "username": username}), 201
+
+
+@app.route("/api/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    password = str(data.get("password", ""))
+
+    with get_db() as db:
+        user = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return jsonify({"error": "Wrong email or password"}), 401
+
+    session.clear()
+    session["user_id"] = user["id"]
+    return jsonify({"id": user["id"], "username": user["username"]})
+
+
+@app.route("/api/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/me", methods=["GET"])
+def me():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"user": None})
+    with get_db() as db:
+        user = db.execute("SELECT id, username, email FROM users WHERE id = ?", (uid,)).fetchone()
+    if user is None:
+        session.clear()
+        return jsonify({"user": None})
+    return jsonify({"user": dict(user)})
+
+
+# ---------- Jobs ----------
+
 @app.route("/api/jobs", methods=["GET"])
 def list_jobs():
     search = request.args.get("search", "").strip()
     category = request.args.get("category", "").strip()
+    mine = request.args.get("mine", "") == "1"
 
-    query = "SELECT * FROM jobs WHERE 1=1"
+    query = JOB_SELECT + " WHERE 1=1"
     params = []
     if search:
-        query += " AND (title LIKE ? OR description LIKE ? OR location LIKE ?)"
+        query += " AND (j.title LIKE ? OR j.description LIKE ? OR j.location LIKE ?)"
         params += [f"%{search}%"] * 3
     if category and category != "All":
-        query += " AND category = ?"
+        query += " AND j.category = ?"
         params.append(category)
-    query += " ORDER BY id DESC"
+    if mine:
+        if not current_user_id():
+            return jsonify({"error": "Please log in"}), 401
+        query += " AND j.user_id = ?"
+        params.append(current_user_id())
+    query += " ORDER BY j.id DESC"
 
     with get_db() as db:
         rows = db.execute(query, params).fetchall()
-    return jsonify([{k: v for k, v in dict(r).items() if k != "delete_code"} for r in rows])
+    return jsonify([job_to_dict(r) for r in rows])
 
 
 @app.route("/api/jobs/<int:job_id>", methods=["GET"])
 def get_job(job_id):
     with get_db() as db:
-        row = db.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        row = db.execute(JOB_SELECT + " WHERE j.id = ?", (job_id,)).fetchone()
     if row is None:
         return jsonify({"error": "Job not found"}), 404
-    return jsonify({k: v for k, v in dict(row).items() if k != "delete_code"})
+    return jsonify(job_to_dict(row))
 
 
 @app.route("/api/jobs", methods=["POST"])
 def create_job():
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in to post a job"}), 401
+
     data = request.get_json(silent=True) or {}
     title = str(data.get("title", "")).strip()
     contact = str(data.get("contact", "")).strip()
-    code = str(data.get("delete_code", "")).strip()
+    description = str(data.get("description", "")).strip()
+    category = str(data.get("category", "Other")).strip()
+    work_type = str(data.get("work_type", "Part-time")).strip()
 
     if not title or not contact:
         return jsonify({"error": "Title and contact are required"}), 400
-    if not (code.isascii() and code.isdigit() and 4 <= len(code) <= 8):
-        return jsonify({"error": "Delete code must be 4 to 8 digits (numbers only)"}), 400
-    if len(title) > 100 or len(str(data.get("description", ""))) > 2000:
+    if len(title) > 100 or len(description) > 2000 or len(contact) > 120:
         return jsonify({"error": "Text is too long"}), 400
+    if category not in CATEGORIES:
+        category = "Other"
+    if work_type not in WORK_TYPES:
+        work_type = "Part-time"
 
     with get_db() as db:
         cur = db.execute(
-            "INSERT INTO jobs (title, description, pay, location, category, contact, delete_code) VALUES (?,?,?,?,?,?,?)",
+            "INSERT INTO jobs (user_id, title, description, pay, location, category, work_type, contact) VALUES (?,?,?,?,?,?,?,?)",
             (
+                uid,
                 title,
-                str(data.get("description", "")).strip(),
-                str(data.get("pay", "")).strip(),
-                str(data.get("location", "")).strip(),
-                str(data.get("category", "Other")).strip(),
+                description,
+                str(data.get("pay", "")).strip()[:50],
+                str(data.get("location", "")).strip()[:100],
+                category,
+                work_type,
                 contact,
-                generate_password_hash(code),
             ),
         )
         new_id = cur.lastrowid
@@ -109,15 +261,18 @@ def create_job():
 
 @app.route("/api/jobs/<int:job_id>", methods=["DELETE"])
 def delete_job(job_id):
-    data = request.get_json(silent=True) or {}
-    code = str(data.get("delete_code", "")).strip()
+    uid = current_user_id()
+    if not uid:
+        return jsonify({"error": "Please log in"}), 401
 
     with get_db() as db:
-        row = db.execute("SELECT delete_code FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        row = db.execute("SELECT user_id FROM jobs WHERE id = ?", (job_id,)).fetchone()
         if row is None:
             return jsonify({"error": "Job not found"}), 404
-        if not row["delete_code"] or not check_password_hash(row["delete_code"], code):
-            return jsonify({"error": "Wrong delete code"}), 403
+        if row["user_id"] != uid:
+            return jsonify({"error": "You can only delete your own jobs"}), 403
+        db.execute("DELETE FROM applications WHERE job_id = ?", (job_id,))
+        db.execute("DELETE FROM saved_jobs WHERE job_id = ?", (job_id,))
         db.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
     return jsonify({"ok": True})
 
